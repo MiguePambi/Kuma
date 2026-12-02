@@ -2,7 +2,13 @@
  * Kuma • Dulce & Natural — Lógica de aplicación, carrito, cuentas y checkout
  */
 (() => {
-  const { products, sweetBases, includedFruits, extraIngredients } = window.KUMA_DATA;
+  const {
+    products,
+    sweetBases,
+    includedFruits,
+    extraIngredients,
+    emailVerification
+  } = window.KUMA_DATA;
 
   /**
    * Capa de abstracción de datos (dbService)
@@ -31,6 +37,12 @@
 
     getSession() {
       return this._readJSON(this.KEYS.SESSION, null);
+    },
+
+    emailExists(email) {
+      const cleanEmail = email.trim().toLowerCase();
+      const users = this._readJSON(this.KEYS.USERS, []);
+      return users.some((u) => u.email === cleanEmail);
     },
 
     registerUser({ name, email, password }) {
@@ -125,7 +137,9 @@
     cart: dbService.getCart(),
     session: dbService.getSession(),
     customizingProduct: null,
-    customQty: 1
+    customQty: 1,
+    pendingRegistration: null,
+    redirectToCheckoutAfterAuth: false
   };
 
   const dom = {
@@ -177,12 +191,21 @@
     btnCloseAuth: document.getElementById('btn-close-auth'),
     authGuestView: document.getElementById('auth-guest-view'),
     authUserView: document.getElementById('auth-user-view'),
+    authCheckoutNotice: document.getElementById('auth-checkout-notice'),
     tabLogin: document.getElementById('tab-login'),
     tabRegister: document.getElementById('tab-register'),
     loginForm: document.getElementById('login-form'),
     registerForm: document.getElementById('register-form'),
+    verifyEmailForm: document.getElementById('verify-email-form'),
+    verifyTargetEmail: document.getElementById('verify-target-email'),
+    verifyDeliveryNotice: document.getElementById('verify-delivery-notice'),
+    verifyCodeInput: document.getElementById('verify-code-input'),
+    btnSendCode: document.getElementById('btn-send-code'),
+    btnResendCode: document.getElementById('btn-resend-code'),
+    btnBackRegister: document.getElementById('btn-back-register'),
     loginError: document.getElementById('login-error'),
     registerError: document.getElementById('register-error'),
+    verifyError: document.getElementById('verify-error'),
     profileAvatar: document.getElementById('profile-avatar'),
     profileName: document.getElementById('profile-name'),
     profileEmail: document.getElementById('profile-email'),
@@ -246,7 +269,9 @@
     }, 3000);
   }
 
-  function closeAllOverlays() {
+  function closeAllOverlays(options = {}) {
+    const { preserveAuthRedirect = false } = options;
+
     dom.cartDrawer.classList.remove('is-open');
     dom.cartDrawer.setAttribute('aria-hidden', 'true');
 
@@ -257,10 +282,18 @@
 
     dom.overlay.classList.remove('is-visible');
     document.body.style.overflow = '';
+
+    if (!preserveAuthRedirect) {
+      state.redirectToCheckoutAfterAuth = false;
+      state.pendingRegistration = null;
+      if (dom.authCheckoutNotice) {
+        dom.authCheckoutNotice.hidden = true;
+      }
+    }
   }
 
-  function openModal(modalEl) {
-    closeAllOverlays();
+  function openModal(modalEl, options = {}) {
+    closeAllOverlays(options);
     dom.overlay.classList.add('is-visible');
     modalEl.classList.add('is-open');
     modalEl.setAttribute('aria-hidden', 'false');
@@ -279,10 +312,11 @@
      Renderizado del catálogo y filtros
      ------------------------------------------------------------------------ */
   function renderMenu() {
+    const mainMenuProducts = products.filter((p) => p.category !== 'Combos Kuma');
     const filtered =
       state.activeCategory === 'Todos'
-        ? products
-        : products.filter((p) => p.category === state.activeCategory);
+        ? mainMenuProducts
+        : mainMenuProducts.filter((p) => p.category === state.activeCategory);
 
     dom.menuGrid.innerHTML = filtered
       .map(
@@ -389,7 +423,7 @@
     dom.extrasOptions.innerHTML = extraIngredients
       .map(
         (extra) => `
-        <label class="extra-check">
+        <label class="extra-check" data-extra-name="${escapeHtml(extra.name)}">
           <span class="extra-check__left">
             <input type="checkbox" name="extraIngredient" value="${escapeHtml(extra.id)}" data-price="${extra.price}" />
             <span>${escapeHtml(extra.name)}</span>
@@ -400,8 +434,25 @@
       )
       .join('');
 
-    updateCustomizeLivePrice();
+    syncExtrasWithIncludedFruit();
     openModal(dom.customizeModal);
+  }
+
+  function syncExtrasWithIncludedFruit() {
+    const selectedFruitInput = dom.fruitOptions.querySelector('input[name="includedFruit"]:checked');
+    const selectedFruit = selectedFruitInput ? selectedFruitInput.value : null;
+
+    dom.extrasOptions.querySelectorAll('.extra-check').forEach((label) => {
+      const checkbox = label.querySelector('input[name="extraIngredient"]');
+      const extraName = label.dataset.extraName;
+      const isDuplicateFruit = Boolean(selectedFruit && extraName === selectedFruit);
+      label.hidden = isDuplicateFruit;
+      if (isDuplicateFruit && checkbox && checkbox.checked) {
+        checkbox.checked = false;
+      }
+    });
+
+    updateCustomizeLivePrice();
   }
 
   function getSelectedExtras() {
@@ -566,14 +617,16 @@
       dom.accountLabel.textContent = firstName;
       dom.btnAccountMobile.textContent = `Cuenta (${firstName})`;
     } else {
-      dom.accountLabel.textContent = 'Cuenta';
-      dom.btnAccountMobile.textContent = 'Cuenta / Iniciar Sesión';
+      dom.accountLabel.textContent = 'Iniciar sesión';
+      dom.btnAccountMobile.textContent = 'Iniciar sesión';
     }
   }
 
   function renderAuthModalState() {
     dom.loginError.textContent = '';
     dom.registerError.textContent = '';
+    dom.verifyError.textContent = '';
+    dom.authCheckoutNotice.hidden = !state.redirectToCheckoutAfterAuth;
 
     if (state.session) {
       dom.authGuestView.hidden = true;
@@ -605,19 +658,79 @@
     } else {
       dom.authGuestView.hidden = false;
       dom.authUserView.hidden = true;
+      if (!state.pendingRegistration) {
+        switchAuthTab('login');
+      }
     }
   }
 
   function switchAuthTab(mode) {
     const isLogin = mode === 'login';
+    const isVerify = mode === 'verify';
     dom.tabLogin.classList.toggle('is-active', isLogin);
     dom.tabRegister.classList.toggle('is-active', !isLogin);
     dom.tabLogin.setAttribute('aria-selected', String(isLogin));
     dom.tabRegister.setAttribute('aria-selected', String(!isLogin));
+
     dom.loginForm.hidden = !isLogin;
-    dom.registerForm.hidden = isLogin;
+    dom.registerForm.hidden = isLogin || isVerify;
+    dom.verifyEmailForm.hidden = !isVerify;
+
     dom.loginError.textContent = '';
     dom.registerError.textContent = '';
+    dom.verifyError.textContent = '';
+  }
+
+  async function dispatchVerificationCode(pending) {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    pending.code = code;
+
+    dom.verifyTargetEmail.textContent = pending.email;
+    dom.verifyCodeInput.value = '';
+    dom.verifyError.textContent = '';
+
+    const hasEmailJS =
+      emailVerification &&
+      emailVerification.emailjsPublicKey &&
+      emailVerification.emailjsServiceId &&
+      emailVerification.emailjsTemplateId;
+
+    if (hasEmailJS) {
+      dom.btnSendCode.disabled = true;
+      dom.btnResendCode.disabled = true;
+      try {
+        const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            service_id: emailVerification.emailjsServiceId,
+            template_id: emailVerification.emailjsTemplateId,
+            user_id: emailVerification.emailjsPublicKey,
+            template_params: {
+              to_email: pending.email,
+              to_name: pending.name,
+              verification_code: code
+            }
+          })
+        });
+        if (!res.ok) {
+          throw new Error('No se pudo enviar el correo de verificación.');
+        }
+        dom.verifyDeliveryNotice.textContent =
+          'Enviamos un código de 6 dígitos a tu correo. Revísalo (también en spam) e ingrésalo aquí.';
+        switchAuthTab('verify');
+        showToast('Código enviado a tu correo');
+      } finally {
+        dom.btnSendCode.disabled = false;
+        dom.btnResendCode.disabled = false;
+      }
+      return;
+    }
+
+    dom.verifyDeliveryNotice.innerHTML =
+      `Modo demostración (sin servidor de correo conectado): tu código de verificación es <strong>${code}</strong>. Para enviarlo por correo real desde GitHub Pages configura EmailJS en <code>data.js</code>.`;
+    switchAuthTab('verify');
+    showToast('Código de verificación generado');
   }
 
   /* ------------------------------------------------------------------------
@@ -625,6 +738,15 @@
      ------------------------------------------------------------------------ */
   function openCheckoutModal() {
     if (state.cart.length === 0) return;
+
+    if (!state.session) {
+      state.redirectToCheckoutAfterAuth = true;
+      state.pendingRegistration = null;
+      renderAuthModalState();
+      openModal(dom.authModal, { preserveAuthRedirect: true });
+      showToast('Inicia sesión o crea una cuenta para continuar con tu pago 🐻');
+      return;
+    }
 
     const { total } = getCartStats();
     dom.checkoutError.textContent = '';
@@ -784,6 +906,13 @@
     // Filtros de menú
     dom.filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (btn.dataset.category === 'Combos Kuma') {
+          const combosSection = document.getElementById('combos');
+          if (combosSection) {
+            combosSection.scrollIntoView({ behavior: 'smooth' });
+          }
+          return;
+        }
         state.activeCategory = btn.dataset.category;
         dom.filterButtons.forEach((b) => {
           const active = b === btn;
@@ -818,6 +947,7 @@
     });
 
     // Personalización
+    dom.fruitOptions.addEventListener('change', syncExtrasWithIncludedFruit);
     dom.extrasOptions.addEventListener('change', updateCustomizeLivePrice);
     dom.customQtyMinus.addEventListener('click', () => {
       if (state.customQty > 1) {
@@ -850,14 +980,36 @@
     // Cuenta / Auth
     const handleOpenAuth = () => {
       dom.mobileNav.classList.remove('is-open');
+      state.redirectToCheckoutAfterAuth = false;
+      state.pendingRegistration = null;
       renderAuthModalState();
       openModal(dom.authModal);
     };
     dom.btnAccount.addEventListener('click', handleOpenAuth);
     dom.btnAccountMobile.addEventListener('click', handleOpenAuth);
     dom.btnCloseAuth.addEventListener('click', closeAllOverlays);
-    dom.tabLogin.addEventListener('click', () => switchAuthTab('login'));
-    dom.tabRegister.addEventListener('click', () => switchAuthTab('register'));
+    dom.tabLogin.addEventListener('click', () => {
+      state.pendingRegistration = null;
+      switchAuthTab('login');
+    });
+    dom.tabRegister.addEventListener('click', () => {
+      state.pendingRegistration = null;
+      switchAuthTab('register');
+    });
+
+    function completeAuthFlow(toastMessage) {
+      const shouldGoToCheckout = state.redirectToCheckoutAfterAuth && state.cart.length > 0;
+      state.pendingRegistration = null;
+      state.redirectToCheckoutAfterAuth = false;
+      updateAccountUI();
+      showToast(toastMessage);
+
+      if (shouldGoToCheckout) {
+        openCheckoutModal();
+      } else {
+        closeAllOverlays();
+      }
+    }
 
     dom.loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -867,29 +1019,82 @@
           email: document.getElementById('login-email').value,
           password: document.getElementById('login-password').value
         });
-        updateAccountUI();
-        closeAllOverlays();
-        showToast(`¡Bienvenid@, ${state.session.name.split(' ')[0]}!`);
+        completeAuthFlow(`¡Bienvenid@, ${state.session.name.split(' ')[0]}!`);
       } catch (err) {
         dom.loginError.textContent = err.message;
       }
     });
 
-    dom.registerForm.addEventListener('submit', (e) => {
+    dom.registerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       dom.registerError.textContent = '';
-      try {
-        state.session = dbService.registerUser({
-          name: document.getElementById('reg-name').value,
-          email: document.getElementById('reg-email').value,
-          password: document.getElementById('reg-password').value
-        });
-        updateAccountUI();
-        closeAllOverlays();
-        showToast(`Cuenta creada para ${state.session.name.split(' ')[0]} 🌿`);
-      } catch (err) {
-        dom.registerError.textContent = err.message;
+
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+
+      if (name.length < 2) {
+        dom.registerError.textContent = 'Ingresa tu nombre completo.';
+        return;
       }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        dom.registerError.textContent = 'Ingresa un correo electrónico válido.';
+        return;
+      }
+      if (dbService.emailExists(email)) {
+        dom.registerError.textContent = 'Ya existe una cuenta registrada con ese correo.';
+        return;
+      }
+
+      state.pendingRegistration = { name, email, password, code: '' };
+      try {
+        await dispatchVerificationCode(state.pendingRegistration);
+      } catch (err) {
+        state.pendingRegistration = null;
+        dom.registerError.textContent = err.message || 'No se pudo enviar el código de verificación.';
+      }
+    });
+
+    dom.verifyCodeInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+    });
+
+    dom.verifyEmailForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      dom.verifyError.textContent = '';
+
+      if (!state.pendingRegistration) {
+        switchAuthTab('register');
+        return;
+      }
+
+      const typedCode = dom.verifyCodeInput.value.trim();
+      if (typedCode !== state.pendingRegistration.code) {
+        dom.verifyError.textContent = 'Código incorrecto. Revisa los 6 dígitos e inténtalo de nuevo.';
+        return;
+      }
+
+      try {
+        state.session = dbService.registerUser(state.pendingRegistration);
+        completeAuthFlow(`Cuenta verificada y creada para ${state.session.name.split(' ')[0]} 🌿`);
+      } catch (err) {
+        dom.verifyError.textContent = err.message;
+      }
+    });
+
+    dom.btnResendCode.addEventListener('click', async () => {
+      if (!state.pendingRegistration) return;
+      dom.verifyError.textContent = '';
+      try {
+        await dispatchVerificationCode(state.pendingRegistration);
+      } catch (err) {
+        dom.verifyError.textContent = err.message || 'No se pudo reenviar el código.';
+      }
+    });
+
+    dom.btnBackRegister.addEventListener('click', () => {
+      state.pendingRegistration = null;
+      switchAuthTab('register');
     });
 
     dom.btnLogout.addEventListener('click', () => {
