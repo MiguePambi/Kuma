@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuma • Dulce &amp; Natural | Universidad Anáhuac Oaxaca</title>
+  <meta
+    name="description"
+    content="Crepas, waffles y nuestro tradicional Chocomio frío con Chocolate Mayordomo, preparados al momento en la Universidad Anáhuac Oaxaca."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ornamentos botánicos SVG sutiles en el fondo -->
+  <div class="botanical-bg botanical-bg--left" aria-hidden="true">
+    <svg viewBox="0 0 180 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22 250C40 180 65 115 110 40" stroke="#4A3525" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M52 180C22 162 12 135 28 112C50 124 62 152 52 180Z" stroke="#4A3525" stroke-width="1.5" fill="#B8DEC4" fill-opacity="0.22"/>
+      <path d="M68 148C98 145 122 125 122 98C95 98 74 118 68 148Z" stroke="#4A3525" stroke-width="1.5"/>
+      <path d="M88 102C60 88 52 60 66 40C88 52 96 76 88 102Z" stroke="#4A3525" stroke-width="1.5"/>
+      <path d="M108 62C132 62 150 45 152 22C128 24 110 40 108 62Z" stroke="#4A3525" stroke-width="1.5" fill="#B8DEC4" fill-opacity="0.25"/>
+    </svg>
+  </div>
+  <div class="botanical-bg botanical-bg--right" aria-hidden="true">
+    <svg viewBox="0 0 180 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M158 250C138 180 112 118 68 42" stroke="#4A3525" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M128 182C158 164 168 136 152 114C130 126 118 154 128 182Z" stroke="#4A3525" stroke-width="1.5" fill="#B8DEC4" fill-opacity="0.22"/>
+      <path d="M112 148C82 146 58 126 58 98C85 98 106 118 112 148Z" stroke="#4A3525" stroke-width="1.5"/>
+      <path d="M92 102C120 88 128 60 114 40C92 52 84 76 92 102Z" stroke="#4A3525" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <!-- 1. Navbar fija y responsiva -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar__inner">
+      <a href="#hero" class="navbar__brand" aria-label="Inicio Kuma Dulce y Natural">
+        <div class="navbar__logo-frame">
+          <img src="assets/logo-kuma.jpg" alt="Logo Kuma Dulce & Natural" class="navbar__logo" />
+        </div>
+      </a>
+
+      <nav class="navbar__links" id="nav-links" aria-label="Navegación principal">
+        <a href="#menu" class="navbar__link">Menú</a>
+        <a href="#combos" class="navbar__link">Combos</a>
+        <a href="#ubicacion" class="navbar__link">Ubicación</a>
+        <a href="#historia" class="navbar__link">Historia</a>
+      </nav>
+
+      <div class="navbar__actions">
+        <button type="button" class="btn-account" id="btn-account" aria-label="Cuenta o iniciar sesión">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span id="account-label">Cuenta</span>
+        </button>
+
+        <button type="button" class="btn-cart" id="btn-open-cart" aria-label="Abrir carrito de compras">
+          <svg class="icon-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1.5"/>
+            <circle cx="20" cy="21" r="1.5"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+          </svg>
+          <span class="cart-badge" id="cart-count">0</span>
+        </button>
+
+        <a href="#menu" class="btn btn--outline navbar__cta" id="btn-hacer-pedido">Hacer Pedido</a>
+
+        <button type="button" class="navbar__hamburger" id="btn-mobile-menu" aria-label="Abrir menú móvil" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú móvil desplegable -->
+    <div class="mobile-drawer" id="mobile-nav" aria-hidden="true">
+      <a href="#menu" class="mobile-drawer__link">Menú</a>
+      <a href="#combos" class="mobile-drawer__link">Combos</a>
+      <a href="#ubicacion" class="mobile-drawer__link">Ubicación</a>
+      <a href="#historia" class="mobile-drawer__link">Historia</a>
+      <button type="button" class="mobile-drawer__link mobile-drawer__account" id="btn-account-mobile">
+        Cuenta / Iniciar Sesión
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. Hero Banner con onda orgánica #EFE6D8 en 2 columnas -->
+    <section class="hero" id="hero">
+      <div class="container">
+        <div class="hero__card">
+          <!-- Onda orgánica decorativa SVG -->
+          <svg class="hero__wave-accent" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+            <path d="M350 40C420 120 390 280 280 350C170 420 30 350 10 230C-10 110 90 10 200 10C280 10 310 0 350 40Z" fill="#FAF6F0" fill-opacity="0.35"/>
+          </svg>
+
+          <div class="hero__grid">
+            <div class="hero__content">
+              <span class="hero__pill-tag">Universidad Anáhuac Oaxaca • Hecho al momento</span>
+              <h1 class="hero__title">
+                Postres naturales, momentos dulces en el campus <span aria-hidden="true">🐻✨</span>
+              </h1>
+              <p class="hero__subtitle">
+                Crepas, waffles y nuestro tradicional Chocomio frío con Chocolate Mayordomo, preparados al momento en la Anáhuac Oaxaca
+              </p>
+              <div class="hero__buttons">
+                <a href="#menu" class="btn btn--primary">
+                  Explorar Menú
+                  <span aria-hidden="true">🍓</span>
+                </a>
+                <a href="#combos" class="btn btn--outline">
+                  Ver Combos
+                  <span aria-hidden="true">✨</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="hero__visual" aria-label="Postres y bebidas artesanales Kuma">
+              <!-- Hojas botánicas detrás de la composición -->
+              <svg class="hero__leaves-top" viewBox="0 0 180 120" fill="none" aria-hidden="true">
+                <path d="M30 95C10 55 30 15 70 10C78 48 65 82 30 95Z" fill="#2D5A3C" fill-opacity="0.88"/>
+                <path d="M72 78C68 40 96 10 138 14C135 50 108 76 72 78Z" fill="#B8DEC4"/>
+                <path d="M120 92C132 62 158 46 176 54C166 80 144 95 120 92Z" stroke="#4A3525" stroke-width="1.5"/>
+              </svg>
+
+              <div class="hero__collage">
+                <div class="hero__photo hero__photo--crepa">
+                  <img src="assets/crepa.jpg" alt="Crepa artesanal Kuma con fresa, plátano, Nutella y helado" />
+                </div>
+                <div class="hero__photo hero__photo--waffle">
+                  <img src="assets/waffle.jpg" alt="Waffle dorado Kuma con bola de helado de vainilla y fresas" />
+                </div>
+                <div class="hero__photo hero__photo--chocomio">
+                  <img src="assets/chocomio.jpg" alt="Chocomio frío y espumoso preparado con Chocolate Mayordomo" />
+                </div>
+                <div class="hero__seal">
+                  <img src="assets/logo-kuma.jpg" alt="Sello Kuma" />
+                </div>
+              </div>
+
+              <svg class="hero__leaves-bottom" viewBox="0 0 220 120" fill="none" aria-hidden="true">
+                <path d="M18 100C55 70 110 58 175 64" stroke="#4A3525" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M46 84C30 56 42 26 70 20C76 48 68 72 46 84Z" stroke="#4A3525" stroke-width="1.5" fill="#FAF6F0"/>
+                <path d="M98 68C96 38 122 18 152 24C148 52 126 68 98 68Z" fill="#2D5A3C"/>
+                <path d="M138 66C158 42 188 38 208 54C190 78 162 82 138 66Z" fill="#B8DEC4"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Filtros y Catálogo del Menú (#menu) -->
+    <section class="section menu-section" id="menu">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Menú Artesanal</span>
+          <h2 class="section-title">Elige tu antojo dulce del día</h2>
+          <p class="section-desc">
+            Personaliza tu base dulce, fruta favorita e ingredientes extra. Preparamos cada orden al momento.
+          </p>
+        </div>
+
+        <div class="menu-filters" role="tablist" aria-label="Filtrar menú por categoría">
+          <button type="button" class="filter-pill is-active" data-category="Todos" role="tab" aria-selected="true">
+            Todos 🍽️
+          </button>
+          <button type="button" class="filter-pill" data-category="Crepas" role="tab" aria-selected="false">
+            Crepas 🍓
+          </button>
+          <button type="button" class="filter-pill" data-category="Waffles" role="tab" aria-selected="false">
+            Waffles 🧇
+          </button>
+          <button type="button" class="filter-pill" data-category="Chocomio" role="tab" aria-selected="false">
+            Chocomio 🍫
+          </button>
+          <button type="button" class="filter-pill" data-category="Combos Kuma" role="tab" aria-selected="false">
+            Combos Kuma 🎁
+          </button>
+        </div>
+
+        <div class="menu-grid" id="menu-grid" aria-live="polite">
+          <!-- Renderizado dinámicamente desde data.js / app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Sección Combos Destacados (#combos) -->
+    <section class="section combos-section" id="combos">
+      <div class="container">
+        <div class="combos-banner">
+          <div class="combos-banner__header">
+            <span class="badge-savings">Ahorra $10 MXN en cada combo</span>
+            <h2 class="section-title">Combos Kuma • La dupla perfecta</h2>
+            <p class="section-desc">
+              Combina tu crepa o waffle favorito con un Chocomio frío y espumoso de Chocolate Mayordomo.
+            </p>
+          </div>
+
+          <div class="combos-grid">
+            <article class="combo-card combo-card--clasico">
+              <div class="combo-card__media">
+                <img src="assets/crepa.jpg" alt="Combo Kuma Clásico con Crepa o Waffle sencillo y Chocomio" />
+                <span class="combo-card__tag">Ahorro $10 MXN</span>
+              </div>
+              <div class="combo-card__body">
+                <div class="combo-card__top">
+                  <h3>Combo Kuma Clásico</h3>
+                  <div class="combo-card__prices">
+                    <span class="price-old">$120</span>
+                    <span class="price-current">$110 MXN</span>
+                  </div>
+                </div>
+                <p>
+                  1 Crepa sencilla o Waffle sencillo a elección (con base dulce y 1 fruta) + 1 Chocomio frío con abundante espuma.
+                </p>
+                <button type="button" class="btn btn--primary btn-order-combo" data-product-id="combo-clasico">
+                  Ordenar Combo Clásico
+                </button>
+              </div>
+            </article>
+
+            <article class="combo-card combo-card--especial">
+              <div class="combo-card__media">
+                <img src="assets/waffle.jpg" alt="Combo Kuma Especial con Crepa o Waffle con helado y Chocomio" />
+                <span class="combo-card__tag combo-card__tag--dark">Favorito Campus • -$10 MXN</span>
+              </div>
+              <div class="combo-card__body">
+                <div class="combo-card__top">
+                  <h3>Combo Kuma Especial</h3>
+                  <div class="combo-card__prices">
+                    <span class="price-old">$130</span>
+                    <span class="price-current">$120 MXN</span>
+                  </div>
+                </div>
+                <p>
+                  1 Crepa con helado o Waffle con helado a elección (bola de vainilla, base dulce y 1 fruta) + 1 Chocomio frío.
+                </p>
+                <button type="button" class="btn btn--primary btn-order-combo" data-product-id="combo-especial">
+                  Ordenar Combo Especial
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Sección Ubicación y Horario (#ubicacion) -->
+    <section class="section location-section" id="ubicacion">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Encuéntranos en Campus</span>
+          <h2 class="section-title">Ubicación y Horarios</h2>
+          <p class="section-desc">
+            Pide en línea y pasa directo por tu orden sin filas, o pídelo en puntos cercanos dentro del campus.
+          </p>
+        </div>
+
+        <div class="info-cards">
+          <article class="info-card">
+            <div class="info-card__icon" aria-hidden="true">📍</div>
+            <h3>Universidad Anáhuac Oaxaca</h3>
+            <p class="info-card__highlight">Explanada Central / Zona de Emprendimiento</p>
+            <p>
+              Nos ubicamos frente al corredor principal de la explanada, con entregas disponibles también en el Edificio de Ingeniería.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card__icon" aria-hidden="true">🕒</div>
+            <h3>Días y Horario de Atención</h3>
+            <p class="info-card__highlight">Lunes a Viernes • 9:30 a.m. – 5:30 p.m.</p>
+            <p>
+              Ideal para tu break entre clases, después de comer o para recargar energía por la tarde con un Chocomio bien frío.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <div class="info-card__icon" aria-hidden="true">⏱️</div>
+            <h3>Tiempos Estimados de Entrega</h3>
+            <p class="info-card__highlight">8 a 12 minutos al momento</p>
+            <p>
+              Cada crepa y waffle se hornea al instante y tu Chocomio se espuma al momento para mantener su frescura y textura.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Sección Nuestra Historia (#historia) -->
+    <section class="section story-section" id="historia">
+      <div class="container">
+        <div class="story-card">
+          <div class="story-card__visual">
+            <div class="story-card__photo-wrap">
+              <img src="assets/chocomio.jpg" alt="Chocomio tradicional de Oaxaca con Chocolate Mayordomo" />
+            </div>
+            <div class="story-card__badge">
+              <span>100%</span>
+              <small>Orgullo Oaxaqueño</small>
+            </div>
+          </div>
+
+          <div class="story-card__content">
+            <span class="section-eyebrow">Nuestra Historia</span>
+            <h2 class="section-title">Sabor artesanal universitario con raíces de Oaxaca</h2>
+            <p>
+              <strong>Kuma • Dulce &amp; Natural</strong> nació como un proyecto de emprendimiento universitario dentro de la
+              <strong>Universidad Anáhuac Oaxaca</strong> con una idea sencilla: ofrecer postres recién hechos con ingredientes frescos, porciones generosas y un servicio cercano entre estudiantes.
+            </p>
+            <p>
+              Nuestro sello de casa es el tradicional <strong>Chocomio</strong>, preparado con auténtico cacao oaxaqueño de
+              <strong>Chocolate Mayordomo</strong>, servido bien frío y coronado con una espuma suave y aromática que acompaña a la perfección nuestras crepas y waffles dorados.
+            </p>
+            <div class="story-highlights">
+              <div class="story-pill">🌿 Fruta fresca del día</div>
+              <div class="story-pill">🍫 Chocolate Mayordomo auténtico</div>
+              <div class="story-pill">🎓 Emprendimiento Anáhuac Oaxaca</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <div class="footer__logo-frame">
+            <img src="assets/logo-kuma.jpg" alt="Kuma Dulce & Natural" />
+          </div>
+          <p>
+            Postres artesanales y Chocomio frío preparados al momento en la <strong>Universidad Anáhuac Oaxaca</strong>.
+          </p>
+        </div>
+
+        <div class="footer__links">
+          <h4>Navegación</h4>
+          <a href="#menu">Menú completo</a>
+          <a href="#combos">Combos Kuma</a>
+          <a href="#ubicacion">Ubicación y horario</a>
+          <a href="#historia">Nuestra historia</a>
+        </div>
+
+        <div class="footer__campus">
+          <h4>Campus</h4>
+          <p>Universidad Anáhuac Oaxaca</p>
+          <p>Explanada / Zona de Emprendimiento</p>
+          <p>Lun – Vie • 9:30 a.m. – 5:30 p.m.</p>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p>© 2026 Kuma • Dulce &amp; Natural — Universidad Anáhuac Oaxaca.</p>
+        <a href="pos.html" class="footer__pos-link">Acceso Personal / Punto de Venta</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Backdrop compartido para drawer y modales -->
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+  <!-- Carrito Lateral (Drawer) -->
+  <aside class="cart-drawer" id="cart-drawer" aria-hidden="true" aria-labelledby="cart-drawer-title">
+    <div class="cart-drawer__header">
+      <div>
+        <h2 id="cart-drawer-title">Tu Pedido Kuma</h2>
+        <p class="cart-drawer__subtitle" id="cart-drawer-subtitle">0 productos seleccionados</p>
+      </div>
+      <button type="button" class="icon-close" id="btn-close-cart" aria-label="Cerrar carrito">&times;</button>
+    </div>
+
+    <div class="cart-drawer__body" id="cart-items-container">
+      <!-- Renderizado por app.js -->
+    </div>
+
+    <div class="cart-drawer__footer">
+      <div class="cart-summary-row">
+        <span>Total a pagar</span>
+        <strong id="cart-total">$0 MXN</strong>
+      </div>
+      <button type="button" class="btn btn--primary btn--block" id="btn-proceed-checkout" disabled>
+        Proceder al Pago en Línea
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal de Personalización de Producto -->
+  <div class="modal" id="customize-modal" role="dialog" aria-modal="true" aria-labelledby="custom-title" aria-hidden="true">
+    <div class="modal__card modal__card--wide">
+      <button type="button" class="icon-close modal__close" id="btn-close-customize" aria-label="Cerrar personalización">&times;</button>
+
+      <div class="custom-product-head">
+        <img id="custom-img" src="assets/crepa.jpg" alt="" class="custom-product-head__img" />
+        <div>
+          <span class="custom-product-head__cat" id="custom-category">Crepas</span>
+          <h2 id="custom-title">Crepa Sencilla</h2>
+          <p id="custom-desc" class="custom-product-head__desc"></p>
+          <p class="custom-product-head__base">Precio base: <strong id="custom-base-price">$70 MXN</strong></p>
+        </div>
+      </div>
+
+      <form id="customize-form" class="custom-form">
+        <!-- Selección de producto base en combos (Crepa vs Waffle) -->
+        <div class="form-group" id="combo-base-group" hidden>
+          <label class="form-label">Elige tu postre del combo</label>
+          <div class="option-pills" id="combo-base-options"></div>
+        </div>
+
+        <!-- Selección de base dulce (Nutella, Cajeta, Lechera, Mermelada de fresa) -->
+        <div class="form-group" id="sweet-base-group">
+          <label class="form-label">Base dulce incluida</label>
+          <div class="option-pills" id="sweet-base-options"></div>
+        </div>
+
+        <!-- Selección de 1 fruta incluida -->
+        <div class="form-group" id="fruit-group">
+          <label class="form-label">1 fruta incluida</label>
+          <div class="option-pills" id="fruit-options"></div>
+        </div>
+
+        <!-- Ingredientes Extra (+$10 MXN c/u) -->
+        <div class="form-group">
+          <label class="form-label">Ingredientes Extra <span class="label-hint">(+$10 MXN c/u)</span></label>
+          <div class="extras-grid" id="extras-options"></div>
+        </div>
+
+        <!-- Especificaciones extra -->
+        <div class="form-group">
+          <label class="form-label" for="custom-notes">Especificaciones extra</label>
+          <textarea
+            id="custom-notes"
+            class="form-textarea"
+            rows="2"
+            maxlength="180"
+            placeholder="Ej. Con poca Nutella, sin hielo, bien doradito..."
+          ></textarea>
+        </div>
+
+        <div class="custom-form__footer">
+          <div class="qty-control" aria-label="Selector de cantidad">
+            <button type="button" class="qty-btn" id="custom-qty-minus" aria-label="Disminuir cantidad">−</button>
+            <span id="custom-qty-value">1</span>
+            <button type="button" class="qty-btn" id="custom-qty-plus" aria-label="Aumentar cantidad">+</button>
+          </div>
+
+          <button type="submit" class="btn btn--primary custom-submit-btn">
+            Agregar al carrito • <span id="custom-live-price">$70 MXN</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Cuenta / Inicio de Sesión -->
+  <div class="modal" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" aria-hidden="true">
+    <div class="modal__card modal__card--compact">
+      <button type="button" class="icon-close modal__close" id="btn-close-auth" aria-label="Cerrar ventana de cuenta">&times;</button>
+
+      <!-- Vista cuando no hay sesión -->
+      <div id="auth-guest-view">
+        <div class="auth-header">
+          <h2 id="auth-modal-title">Tu Cuenta Kuma</h2>
+          <p>Guarda tu nombre y correo para agilizar tus pedidos en el campus.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab is-active" id="tab-login" role="tab" aria-selected="true">Iniciar Sesión</button>
+          <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">Crear Cuenta</button>
+        </div>
+
+        <!-- Formulario Iniciar Sesión -->
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label class="form-label" for="login-email">Correo institucional o personal</label>
+            <input type="email" id="login-email" class="form-input" placeholder="nombre@anahuac.mx" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-password">Contraseña</label>
+            <input type="password" id="login-password" class="form-input" placeholder="••••••••" minlength="4" required />
+          </div>
+          <p class="form-error" id="login-error" role="alert"></p>
+          <button type="submit" class="btn btn--primary btn--block">Iniciar Sesión</button>
+        </form>
+
+        <!-- Formulario Crear Cuenta -->
+        <form id="register-form" class="auth-form" hidden>
+          <div class="form-group">
+            <label class="form-label" for="reg-name">Nombre completo</label>
+            <input type="text" id="reg-name" class="form-input" placeholder="Ej. Sofía Hernández" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Correo institucional o personal</label>
+            <input type="email" id="reg-email" class="form-input" placeholder="sofia@anahuac.mx" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Contraseña</label>
+            <input type="password" id="reg-password" class="form-input" placeholder="Mínimo 4 caracteres" minlength="4" required />
+          </div>
+          <p class="form-error" id="register-error" role="alert"></p>
+          <button type="submit" class="btn btn--primary btn--block">Crear Cuenta</button>
+        </form>
+      </div>
+
+      <!-- Vista cuando ya hay sesión activa -->
+      <div id="auth-user-view" hidden>
+        <div class="user-profile-card">
+          <div class="user-avatar" id="profile-avatar">K</div>
+          <h2 id="profile-name">Usuario</h2>
+          <p id="profile-email">correo@anahuac.mx</p>
+          <span class="badge-session">Sesión activa</span>
+        </div>
+        <div class="user-orders-preview">
+          <h4>Últimos pedidos en este dispositivo</h4>
+          <div id="user-recent-orders" class="recent-orders-list"></div>
+        </div>
+        <button type="button" class="btn btn--outline btn--block" id="btn-logout">Cerrar Sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Pago en Línea -->
+  <div class="modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" aria-hidden="true">
+    <div class="modal__card modal__card--wide">
+      <button type="button" class="icon-close modal__close" id="btn-close-checkout" aria-label="Cerrar pago">&times;</button>
+
+      <div class="checkout-header">
+        <span class="section-eyebrow">Finalizar Pedido</span>
+        <h2 id="checkout-title">Pago y Entrega en Campus</h2>
+      </div>
+
+      <form id="checkout-form" class="checkout-form" novalidate>
+        <div class="checkout-grid">
+          <!-- Columna izquierda: Datos y método de pago -->
+          <div class="checkout-col">
+            <div class="form-group">
+              <label class="form-label" for="checkout-customer-name">¿A nombre de quién preparamos el pedido?</label>
+              <input
+                type="text"
+                id="checkout-customer-name"
+                class="form-input"
+                placeholder="Tu nombre completo"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="checkout-delivery-point">Punto de entrega en campus</label>
+              <select id="checkout-delivery-point" class="form-input" required>
+                <option value="Puesto Kuma">Puesto Kuma (Zona de Emprendimiento)</option>
+                <option value="Explanada Central">Explanada Central</option>
+                <option value="Edificio de Ingeniería">Edificio de Ingeniería</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Método de pago</label>
+              <div class="payment-methods" role="radiogroup" aria-label="Método de pago">
+                <label class="payment-option is-selected">
+                  <input type="radio" name="paymentMethod" value="Tarjeta de Débito/Crédito" checked />
+                  <span>💳 Tarjeta Débito / Crédito</span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="Transferencia SPEI" />
+                  <span>🏦 Transferencia SPEI</span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="Efectivo al recoger" />
+                  <span>💵 Efectivo al recoger</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Panel Tarjeta -->
+            <div class="payment-panel" id="panel-card">
+              <div class="form-group">
+                <label class="form-label" for="card-number">Número de tarjeta (16 dígitos)</label>
+                <input
+                  type="text"
+                  id="card-number"
+                  class="form-input"
+                  inputmode="numeric"
+                  maxlength="19"
+                  placeholder="4532 8910 2345 6789"
+                />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="card-expiry">Vencimiento (MM/AA)</label>
+                  <input
+                    type="text"
+                    id="card-expiry"
+                    class="form-input"
+                    inputmode="numeric"
+                    maxlength="5"
+                    placeholder="08/28"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="card-cvv">CVV</label>
+                  <input
+                    type="password"
+                    id="card-cvv"
+                    class="form-input"
+                    inputmode="numeric"
+                    maxlength="4"
+                    placeholder="123"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel SPEI -->
+            <div class="payment-panel payment-panel--spei" id="panel-spei" hidden>
+              <p class="spei-title">Datos para Transferencia SPEI</p>
+              <div class="spei-box">
+                <div><span>Banco:</span> <strong>BBVA México</strong></div>
+                <div><span>Beneficiario:</span> <strong>Kuma Dulce &amp; Natural</strong></div>
+                <div>
+                  <span>CLABE:</span>
+                  <strong id="spei-clabe">0121 8001 5543 9821 04</strong>
+                </div>
+                <div><span>Concepto:</span> <strong>Pedido Kuma Anáhuac</strong></div>
+              </div>
+              <button type="button" class="btn btn--pistachio btn--sm" id="btn-copy-clabe">
+                Copiar CLABE
+              </button>
+            </div>
+
+            <!-- Panel Efectivo -->
+            <div class="payment-panel payment-panel--cash" id="panel-cash" hidden>
+              <p>
+                Pagarás en efectivo directamente al recibir tu pedido en el punto seleccionado. Te recomendamos indicar si requieres cambio en las notas o al entregar.
+              </p>
+            </div>
+
+            <p class="form-error" id="checkout-error" role="alert"></p>
+          </div>
+
+          <!-- Columna derecha: Resumen de orden -->
+          <div class="checkout-summary">
+            <h3>Resumen de tu orden</h3>
+            <div class="checkout-summary__items" id="checkout-items-list"></div>
+            <div class="checkout-summary__total">
+              <span>Total a pagar</span>
+              <strong id="checkout-total">$0 MXN</strong>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block" id="btn-confirm-order">
+              Confirmar y Pagar Pedido
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Ticket Digital de Compra -->
+  <div class="modal" id="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-title" aria-hidden="true">
+    <div class="modal__card modal__card--compact receipt-card">
+      <button type="button" class="icon-close modal__close" id="btn-close-receipt" aria-label="Cerrar ticket">&times;</button>
+
+      <div class="receipt-top">
+        <div class="receipt-check" aria-hidden="true">✓</div>
+        <span class="receipt-status">¡Pedido Confirmado!</span>
+        <h2 id="receipt-title">Ticket Digital de Compra</h2>
+        <p class="receipt-folio" id="receipt-folio">#KUMA-001</p>
+      </div>
+
+      <div class="receipt-meta" id="receipt-meta">
+        <!-- Folio, fecha, hora, cliente, punto de entrega, método de pago -->
+      </div>
+
+      <div class="receipt-items" id="receipt-items">
+        <!-- Lista de productos, extras y notas -->
+      </div>
+
+      <div class="receipt-total-row">
+        <span>Total pagado</span>
+        <strong id="receipt-total">$0 MXN</strong>
+      </div>
+
+      <div class="receipt-actions">
+        <button type="button" class="btn btn--outline" id="btn-print-receipt">Imprimir Ticket</button>
+        <button type="button" class="btn btn--primary" id="btn-done-receipt">Listo, volver al menú</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
