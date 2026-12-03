@@ -99,7 +99,7 @@
       return this._readJSON(this.KEYS.ORDERS, []);
     },
 
-    createOrder({ customerName, customerEmail, deliveryPoint, paymentMethod, items, total }) {
+    createOrder({ customerName, customerEmail, paymentMethod, items, total }) {
       const orders = this.getOrders();
       const now = new Date();
       const pad = (n) => String(n).padStart(2, '0');
@@ -115,7 +115,6 @@
         customerEmail: customerEmail || null,
         date,
         time,
-        deliveryPoint,
         paymentMethod,
         items,
         total,
@@ -174,11 +173,14 @@
     customDesc: document.getElementById('custom-desc'),
     customBasePrice: document.getElementById('custom-base-price'),
     comboBaseGroup: document.getElementById('combo-base-group'),
+    comboBaseLabel: document.getElementById('combo-base-label'),
     comboBaseOptions: document.getElementById('combo-base-options'),
+    pairCustomizeGroup: document.getElementById('pair-customize-group'),
     sweetBaseGroup: document.getElementById('sweet-base-group'),
     sweetBaseOptions: document.getElementById('sweet-base-options'),
     fruitGroup: document.getElementById('fruit-group'),
     fruitOptions: document.getElementById('fruit-options'),
+    extrasGroup: document.getElementById('extras-group'),
     extrasOptions: document.getElementById('extras-options'),
     customNotes: document.getElementById('custom-notes'),
     customQtyMinus: document.getElementById('custom-qty-minus'),
@@ -217,15 +219,9 @@
     btnCloseCheckout: document.getElementById('btn-close-checkout'),
     checkoutForm: document.getElementById('checkout-form'),
     checkoutCustomerName: document.getElementById('checkout-customer-name'),
-    checkoutDeliveryPoint: document.getElementById('checkout-delivery-point'),
-    panelCard: document.getElementById('panel-card'),
-    panelSpei: document.getElementById('panel-spei'),
-    panelCash: document.getElementById('panel-cash'),
     cardNumber: document.getElementById('card-number'),
     cardExpiry: document.getElementById('card-expiry'),
     cardCvv: document.getElementById('card-cvv'),
-    btnCopyClabe: document.getElementById('btn-copy-clabe'),
-    speiClabe: document.getElementById('spei-clabe'),
     checkoutError: document.getElementById('checkout-error'),
     checkoutItemsList: document.getElementById('checkout-items-list'),
     checkoutTotal: document.getElementById('checkout-total'),
@@ -349,6 +345,141 @@
   /* ------------------------------------------------------------------------
      Modal de personalización de producto
      ------------------------------------------------------------------------ */
+  function getPairLabels(comboChoice) {
+    if (comboChoice === '2 Crepas sencillas') return ['Crepa sencilla', 'Crepa sencilla'];
+    if (comboChoice === '2 Waffles sencillos') return ['Waffle sencillo', 'Waffle sencillo'];
+    return ['Crepa sencilla', 'Waffle sencillo'];
+  }
+
+  function renderExtrasGridHtml(inputName, flavorName) {
+    const checkboxesHtml = extraIngredients
+      .map(
+        (extra) => `
+        <label class="extra-check" data-extra-name="${escapeHtml(extra.name)}">
+          <span class="extra-check__left">
+            <input type="checkbox" name="${escapeHtml(inputName)}" value="${escapeHtml(extra.id)}" data-price="${extra.price}" />
+            <span>${escapeHtml(extra.name)}</span>
+          </span>
+          <span class="extra-check__price">+$${extra.price} MXN</span>
+        </label>
+      `
+      )
+      .join('');
+
+    const iceCreamExtra = extraIngredients.find((e) => Array.isArray(e.flavors) && e.flavors.length);
+    const flavorRowHtml = iceCreamExtra
+      ? `
+        <div class="extra-flavor-row" data-flavor-for="${escapeHtml(iceCreamExtra.id)}" hidden>
+          <span class="extra-flavor-row__label">🍨 Sabor del helado:</span>
+          <div class="option-pills">
+            ${iceCreamExtra.flavors
+              .map(
+                (fl, fIdx) => `
+                <label class="option-pill">
+                  <input type="radio" name="${escapeHtml(flavorName)}" value="${escapeHtml(fl)}" ${fIdx === 0 ? 'checked' : ''} />
+                  <span>${escapeHtml(fl)}</span>
+                </label>
+              `
+              )
+              .join('')}
+          </div>
+        </div>
+      `
+      : '';
+
+    return checkboxesHtml + flavorRowHtml;
+  }
+
+  function syncIceCreamFlavorRows(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('.extras-grid').forEach((grid) => {
+      const flavorRow = grid.querySelector('[data-flavor-for]');
+      if (!flavorRow) return;
+      const targetId = flavorRow.dataset.flavorFor;
+      const checkbox = grid.querySelector(`input[type="checkbox"][value="${targetId}"]`);
+      flavorRow.hidden = !(checkbox && checkbox.checked);
+    });
+  }
+
+  function collectExtrasFromGrid(grid) {
+    if (!grid) return [];
+    return Array.from(grid.querySelectorAll('input[type="checkbox"]:checked'))
+      .map((inp) => {
+        const found = extraIngredients.find((e) => e.id === inp.value);
+        if (!found) return null;
+        if (Array.isArray(found.flavors) && found.flavors.length) {
+          const flavorRow = grid.querySelector(`[data-flavor-for="${found.id}"]`);
+          const selectedFlavor = flavorRow
+            ? flavorRow.querySelector('input[type="radio"]:checked')
+            : null;
+          const flavorName = selectedFlavor ? selectedFlavor.value : found.flavors[0];
+          return { id: found.id, name: `${found.name} (${flavorName})`, price: found.price };
+        }
+        return { id: found.id, name: found.name, price: found.price };
+      })
+      .filter(Boolean);
+  }
+
+  function renderPairCustomizeBoxes(comboChoice) {
+    const labels = getPairLabels(comboChoice);
+    dom.pairCustomizeGroup.innerHTML = [0, 1]
+      .map(
+        (idx) => `
+        <div class="pair-item-box" data-pair-index="${idx}">
+          <div class="pair-item-box__title" data-pair-title="${idx}">
+            Postre ${idx + 1}: ${escapeHtml(labels[idx])}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Base dulce incluida</label>
+            <div class="option-pills">
+              ${sweetBases
+                .map(
+                  (base, bIdx) => `
+                  <label class="option-pill">
+                    <input type="radio" name="pairSweet_${idx}" value="${escapeHtml(base)}" ${bIdx === 0 ? 'checked' : ''} />
+                    <span>${escapeHtml(base)}</span>
+                  </label>
+                `
+                )
+                .join('')}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">1 fruta incluida</label>
+            <div class="option-pills" data-pair-fruits="${idx}">
+              ${includedFruits
+                .map(
+                  (fruit, fIdx) => `
+                  <label class="option-pill">
+                    <input type="radio" name="pairFruit_${idx}" value="${escapeHtml(fruit)}" ${fIdx === 0 ? 'checked' : ''} />
+                    <span>${escapeHtml(fruit)}</span>
+                  </label>
+                `
+                )
+                .join('')}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ingredientes Extra <span class="label-hint">(+$10 MXN c/u)</span></label>
+            <div class="extras-grid" data-pair-extras="${idx}">
+              ${renderExtrasGridHtml(`pairExtra_${idx}`, `pairIceFlavor_${idx}`)}
+            </div>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  function syncPairBoxTitles() {
+    const comboInput = dom.comboBaseOptions.querySelector('input[name="comboChoice"]:checked');
+    const labels = getPairLabels(comboInput ? comboInput.value : '');
+    [0, 1].forEach((idx) => {
+      const titleEl = dom.pairCustomizeGroup.querySelector(`[data-pair-title="${idx}"]`);
+      if (titleEl) titleEl.textContent = `Postre ${idx + 1}: ${labels[idx]}`;
+    });
+  }
+
   function openCustomizeModal(productId) {
     const product = products.find((p) => p.id === productId);
     if (!product) return;
@@ -365,9 +496,12 @@
     dom.customNotes.value = '';
     dom.customQtyValue.textContent = '1';
 
-    // Opciones de combo (Crepa vs Waffle)
+    // Opciones de combo
     if (product.comboOptions && product.comboOptions.length) {
       dom.comboBaseGroup.hidden = false;
+      dom.comboBaseLabel.textContent = product.isPairCombo
+        ? 'Elige la combinación de tus 2 postres'
+        : 'Elige tu postre del combo';
       dom.comboBaseOptions.innerHTML = product.comboOptions
         .map(
           (opt, idx) => `
@@ -382,6 +516,21 @@
       dom.comboBaseGroup.hidden = true;
       dom.comboBaseOptions.innerHTML = '';
     }
+
+    if (product.isPairCombo) {
+      dom.sweetBaseGroup.hidden = true;
+      dom.fruitGroup.hidden = true;
+      dom.extrasGroup.hidden = true;
+      dom.pairCustomizeGroup.hidden = false;
+      renderPairCustomizeBoxes(product.comboOptions[0]);
+      syncExtrasWithIncludedFruit();
+      openModal(dom.customizeModal);
+      return;
+    }
+
+    dom.pairCustomizeGroup.hidden = true;
+    dom.pairCustomizeGroup.innerHTML = '';
+    dom.extrasGroup.hidden = false;
 
     // Base dulce
     if (product.hasSweetBase) {
@@ -420,30 +569,16 @@
     }
 
     // Ingredientes extra (+$10 MXN c/u)
-    dom.extrasOptions.innerHTML = extraIngredients
-      .map(
-        (extra) => `
-        <label class="extra-check" data-extra-name="${escapeHtml(extra.name)}">
-          <span class="extra-check__left">
-            <input type="checkbox" name="extraIngredient" value="${escapeHtml(extra.id)}" data-price="${extra.price}" />
-            <span>${escapeHtml(extra.name)}</span>
-          </span>
-          <span class="extra-check__price">+$${extra.price} MXN</span>
-        </label>
-      `
-      )
-      .join('');
+    dom.extrasOptions.innerHTML = renderExtrasGridHtml('extraIngredient', 'iceFlavor');
 
     syncExtrasWithIncludedFruit();
     openModal(dom.customizeModal);
   }
 
-  function syncExtrasWithIncludedFruit() {
-    const selectedFruitInput = dom.fruitOptions.querySelector('input[name="includedFruit"]:checked');
-    const selectedFruit = selectedFruitInput ? selectedFruitInput.value : null;
-
-    dom.extrasOptions.querySelectorAll('.extra-check').forEach((label) => {
-      const checkbox = label.querySelector('input[name="extraIngredient"]');
+  function hideDuplicateFruitInExtras(extrasContainer, selectedFruit) {
+    if (!extrasContainer) return;
+    extrasContainer.querySelectorAll('.extra-check').forEach((label) => {
+      const checkbox = label.querySelector('input[type="checkbox"]');
       const extraName = label.dataset.extraName;
       const isDuplicateFruit = Boolean(selectedFruit && extraName === selectedFruit);
       label.hidden = isDuplicateFruit;
@@ -451,20 +586,37 @@
         checkbox.checked = false;
       }
     });
+  }
 
+  function syncExtrasWithIncludedFruit() {
+    if (state.customizingProduct && state.customizingProduct.isPairCombo) {
+      [0, 1].forEach((idx) => {
+        const fruitInp = dom.pairCustomizeGroup.querySelector(`input[name="pairFruit_${idx}"]:checked`);
+        const extrasContainer = dom.pairCustomizeGroup.querySelector(`[data-pair-extras="${idx}"]`);
+        hideDuplicateFruitInExtras(extrasContainer, fruitInp ? fruitInp.value : null);
+      });
+      updateCustomizeLivePrice();
+      return;
+    }
+
+    const selectedFruitInput = dom.fruitOptions.querySelector('input[name="includedFruit"]:checked');
+    hideDuplicateFruitInExtras(dom.extrasOptions, selectedFruitInput ? selectedFruitInput.value : null);
     updateCustomizeLivePrice();
   }
 
   function getSelectedExtras() {
-    const checked = dom.extrasOptions.querySelectorAll('input[name="extraIngredient"]:checked');
-    return Array.from(checked).map((input) => {
-      const found = extraIngredients.find((e) => e.id === input.value);
-      return found;
-    }).filter(Boolean);
+    if (state.customizingProduct && state.customizingProduct.isPairCombo) {
+      return [0, 1].flatMap((idx) =>
+        collectExtrasFromGrid(dom.pairCustomizeGroup.querySelector(`[data-pair-extras="${idx}"]`))
+      );
+    }
+
+    return collectExtrasFromGrid(dom.extrasOptions);
   }
 
   function updateCustomizeLivePrice() {
     if (!state.customizingProduct) return;
+    syncIceCreamFlavorRows(dom.customizeModal);
     const extras = getSelectedExtras();
     const extrasSum = extras.reduce((sum, item) => sum + item.price, 0);
     const unitPrice = state.customizingProduct.price + extrasSum;
@@ -478,14 +630,38 @@
     if (!product) return;
 
     const comboChoiceInput = dom.comboBaseOptions.querySelector('input[name="comboChoice"]:checked');
-    const sweetBaseInput = dom.sweetBaseOptions.querySelector('input[name="sweetBase"]:checked');
-    const fruitInput = dom.fruitOptions.querySelector('input[name="includedFruit"]:checked');
-
     const comboChoice = comboChoiceInput ? comboChoiceInput.value : null;
-    const sweetBase = sweetBaseInput ? sweetBaseInput.value : null;
-    const fruit = fruitInput ? fruitInput.value : null;
-    const extras = getSelectedExtras();
     const note = dom.customNotes.value.trim();
+
+    let sweetBase = null;
+    let fruit = null;
+    let pairDetails = null;
+    let extras = [];
+
+    if (product.isPairCombo) {
+      const labels = getPairLabels(comboChoice);
+      pairDetails = [0, 1].map((idx) => {
+        const sInp = dom.pairCustomizeGroup.querySelector(`input[name="pairSweet_${idx}"]:checked`);
+        const fInp = dom.pairCustomizeGroup.querySelector(`input[name="pairFruit_${idx}"]:checked`);
+        const pExtras = collectExtrasFromGrid(
+          dom.pairCustomizeGroup.querySelector(`[data-pair-extras="${idx}"]`)
+        );
+
+        return {
+          label: labels[idx],
+          sweetBase: sInp ? sInp.value : sweetBases[0],
+          fruit: fInp ? fInp.value : includedFruits[0],
+          extras: pExtras
+        };
+      });
+      extras = pairDetails.flatMap((d) => d.extras);
+    } else {
+      const sweetBaseInput = dom.sweetBaseOptions.querySelector('input[name="sweetBase"]:checked');
+      const fruitInput = dom.fruitOptions.querySelector('input[name="includedFruit"]:checked');
+      sweetBase = sweetBaseInput ? sweetBaseInput.value : null;
+      fruit = fruitInput ? fruitInput.value : null;
+      extras = collectExtrasFromGrid(dom.extrasOptions);
+    }
 
     const extrasTotal = extras.reduce((sum, item) => sum + item.price, 0);
     const unitPrice = product.price + extrasTotal;
@@ -495,7 +671,8 @@
       comboChoice,
       sweetBase,
       fruit,
-      extras: extras.map((x) => x.id).sort(),
+      pairDetails,
+      extras: extras.map((x) => `${x.id}:${x.name}`).sort(),
       note
     });
 
@@ -512,7 +689,8 @@
         comboChoice,
         sweetBase,
         fruit,
-        extras: extras.map((x) => ({ id: x.id, name: x.name, price: x.price })),
+        pairDetails,
+        extras,
         note,
         unitPrice,
         quantity: state.customQty
@@ -535,6 +713,14 @@
   }
 
   function buildItemDetailSummary(item) {
+    if (item.pairDetails && item.pairDetails.length) {
+      const subItems = item.pairDetails.map((d, idx) => {
+        const extrasTxt = d.extras && d.extras.length ? ` + ${d.extras.map((e) => e.name).join(', ')}` : '';
+        return `${idx + 1}) ${d.label} (${d.sweetBase}, ${d.fruit}${extrasTxt})`;
+      });
+      return [item.comboChoice, ...subItems].filter(Boolean).join(' • ');
+    }
+
     const parts = [];
     if (item.comboChoice) parts.push(`Elección: ${item.comboChoice}`);
     if (item.sweetBase) parts.push(`Base: ${item.sweetBase}`);
@@ -775,14 +961,6 @@
     openModal(dom.checkoutModal);
   }
 
-  function syncPaymentPanels() {
-    const selected = dom.checkoutForm.querySelector('input[name="paymentMethod"]:checked').value;
-    dom.panelCard.hidden = selected !== 'Tarjeta de Débito/Crédito';
-    dom.panelSpei.hidden = selected !== 'Transferencia SPEI';
-    dom.panelCash.hidden = selected !== 'Efectivo al recoger';
-    dom.checkoutError.textContent = '';
-  }
-
   function validateCardFields() {
     const digits = dom.cardNumber.value.replace(/\D/g, '');
     if (digits.length !== 16) {
@@ -820,15 +998,11 @@
       return;
     }
 
-    const deliveryPoint = dom.checkoutDeliveryPoint.value;
-    const paymentMethod = dom.checkoutForm.querySelector('input[name="paymentMethod"]:checked').value;
-
-    if (paymentMethod === 'Tarjeta de Débito/Crédito') {
-      const cardErr = validateCardFields();
-      if (cardErr) {
-        dom.checkoutError.textContent = cardErr;
-        return;
-      }
+    const paymentMethod = 'Tarjeta de Débito/Crédito';
+    const cardErr = validateCardFields();
+    if (cardErr) {
+      dom.checkoutError.textContent = cardErr;
+      return;
     }
 
     const { total } = getCartStats();
@@ -839,6 +1013,7 @@
       comboChoice: item.comboChoice,
       sweetBase: item.sweetBase,
       fruit: item.fruit,
+      pairDetails: item.pairDetails || null,
       extras: item.extras,
       note: item.note,
       unitPrice: item.unitPrice,
@@ -849,7 +1024,6 @@
     const createdOrder = dbService.createOrder({
       customerName,
       customerEmail: state.session ? state.session.email : null,
-      deliveryPoint,
       paymentMethod,
       items: orderItems,
       total
@@ -875,7 +1049,6 @@
       <div class="receipt-meta__row"><span>Cliente:</span><strong>${escapeHtml(order.customer)}</strong></div>
       <div class="receipt-meta__row"><span>Fecha:</span><strong>${escapeHtml(order.date)}</strong></div>
       <div class="receipt-meta__row"><span>Hora:</span><strong>${escapeHtml(order.time)}</strong></div>
-      <div class="receipt-meta__row"><span>Punto de entrega:</span><strong>${escapeHtml(order.deliveryPoint)}</strong></div>
       <div class="receipt-meta__row"><span>Método de pago:</span><strong>${escapeHtml(order.paymentMethod)}</strong></div>
       <div class="receipt-meta__row"><span>Origen:</span><strong>${escapeHtml(order.origin.toUpperCase())}</strong></div>
     `;
@@ -947,8 +1120,14 @@
     });
 
     // Personalización
+    dom.comboBaseOptions.addEventListener('change', () => {
+      if (state.customizingProduct && state.customizingProduct.isPairCombo) {
+        syncPairBoxTitles();
+      }
+    });
     dom.fruitOptions.addEventListener('change', syncExtrasWithIncludedFruit);
     dom.extrasOptions.addEventListener('change', updateCustomizeLivePrice);
+    dom.pairCustomizeGroup.addEventListener('change', syncExtrasWithIncludedFruit);
     dom.customQtyMinus.addEventListener('click', () => {
       if (state.customQty > 1) {
         state.customQty -= 1;
@@ -1107,9 +1286,6 @@
 
     // Checkout y pago
     dom.btnCloseCheckout.addEventListener('click', closeAllOverlays);
-    dom.checkoutForm.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
-      radio.addEventListener('change', syncPaymentPanels);
-    });
 
     // Formato automático de tarjeta (grupos de 4 dígitos) y fecha MM/AA
     dom.cardNumber.addEventListener('input', (e) => {
@@ -1122,16 +1298,6 @@
     });
     dom.cardCvv.addEventListener('input', (e) => {
       e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
-    });
-
-    dom.btnCopyClabe.addEventListener('click', async () => {
-      const clabe = dom.speiClabe.textContent.replace(/\s+/g, '');
-      try {
-        await navigator.clipboard.writeText(clabe);
-        showToast('CLABE copiada al portapapeles');
-      } catch {
-        showToast('CLABE: ' + clabe);
-      }
     });
 
     dom.checkoutForm.addEventListener('submit', handleCheckoutSubmit);
@@ -1155,7 +1321,6 @@
     renderMenu();
     renderCart();
     updateAccountUI();
-    syncPaymentPanels();
     bindEvents();
   }
 

@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de trabajadores KUMA | Universidad Anáhuac Oaxaca</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* ======================================================================
+       Panel de Trabajadores KUMA — Estilo limpio y cálido acorde a index.html
+       ====================================================================== */
+    body.pos-body {
+      background-color: var(--color-cream);
+      min-height: 100dvh;
+    }
+
+    .pos-container {
+      width: min(1380px, 95%);
+      margin-inline: auto;
+    }
+
+    /* Encabezado limpio en café cacao (#4A3525) */
+    .pos-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background-color: var(--color-cocoa);
+      color: var(--color-cream);
+      border-bottom: 1px solid rgba(250, 246, 240, 0.14);
+      box-shadow: 0 8px 24px rgba(42, 29, 20, 0.12);
+    }
+
+    .pos-header__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 84px;
+      padding: 10px 0;
+    }
+
+    .pos-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .pos-brand__logo {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pos-brand__logo img {
+      height: 100%;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .pos-brand__titles h1 {
+      color: var(--color-cream);
+      font-size: clamp(1.2rem, 2.1vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .pos-brand__titles p {
+      font-size: 0.9rem;
+      color: var(--color-pistachio);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .pos-header__right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pos-nav-shortcuts {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pos-shortcut-btn {
+      background-color: rgba(250, 246, 240, 0.12);
+      color: var(--color-cream);
+      border: 1px solid rgba(250, 246, 240, 0.22);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--transition);
+    }
+
+    .pos-shortcut-btn:hover {
+      background-color: rgba(250, 246, 240, 0.22);
+    }
+
+    .pos-pending-badge {
+      background-color: var(--color-pistachio);
+      color: var(--color-cocoa);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    .pos-clock {
+      background-color: rgba(250, 246, 240, 0.09);
+      border: 1px solid rgba(184, 222, 196, 0.28);
+      padding: 8px 18px;
+      border-radius: 16px;
+      text-align: right;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .pos-clock__time {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--color-pistachio);
+      letter-spacing: 0.04em;
+    }
+
+    .pos-clock__date {
+      font-size: 0.78rem;
+      color: rgba(250, 246, 240, 0.82);
+      font-weight: 600;
+    }
+
+    /* Contenedor Principal con aire y estética de index.html */
+    .pos-main {
+      padding: 34px 0 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .pos-workspace {
+      display: grid;
+      grid-template-columns: 1.52fr 0.92fr;
+      gap: 26px;
+      align-items: start;
+    }
+
+    .pos-panel {
+      background-color: var(--color-white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      padding: 28px;
+    }
+
+    .pos-panel--sand {
+      background-color: var(--color-sand);
+    }
+
+    .pos-panel__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .pos-panel__eyebrow {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--color-forest);
+      margin-bottom: 3px;
+    }
+
+    .pos-panel__title {
+      font-size: 1.45rem;
+    }
+
+    /* Tarjetas de productos con la estética original de botones POS */
+    .pos-products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .pos-prod-tile {
+      background-color: var(--color-cream);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .pos-prod-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-forest);
+      background-color: var(--color-white);
+      box-shadow: 0 10px 22px rgba(45, 90, 60, 0.12);
+    }
+
+    .pos-prod-tile:active {
+      transform: scale(0.98);
+    }
+
+    .pos-prod-tile__img {
+      width: 100%;
+      height: 138px;
+      border-radius: 13px;
+      overflow: hidden;
+      background-color: var(--color-sand);
+      position: relative;
+    }
+
+    .pos-prod-tile__img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pos-prod-tile__badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background-color: rgba(45, 90, 60, 0.92);
+      color: var(--color-white);
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .pos-prod-tile__name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.03rem;
+      line-height: 1.2;
+      color: var(--color-cocoa);
+    }
+
+    .pos-prod-tile__hint {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--color-forest);
+    }
+
+    /* Ticket de Venta Activo (Columna Derecha) */
+    .pos-ticket {
+      position: sticky;
+      top: 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pos-customer-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pos-customer-bar input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background-color: var(--color-cream);
+      font-size: 0.93rem;
+      font-weight: 600;
+    }
+
+    .pos-customer-bar input:focus,
+    .pos-order-note-input:focus {
+      outline: none;
+      border-color: var(--color-forest);
+      background-color: var(--color-white);
+    }
+
+    .btn-clear-ticket {
+      background-color: var(--color-sand);
+      border: 1.5px solid var(--border-soft);
+      color: var(--color-cocoa);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: background-color var(--transition);
+    }
+
+    .btn-clear-ticket:hover {
+      background-color: #eed6d2;
+      color: #9e3d33;
+    }
+
+    .pos-ticket__list {
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pos-ticket-empty {
+      background-color: var(--color-cream);
+      border: 1.5px dashed var(--border-soft);
+      border-radius: 16px;
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--color-cocoa-muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .pos-line {
+      background-color: var(--color-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pos-line__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .pos-line__title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .pos-line__subtotal {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--color-forest);
+      white-space: nowrap;
+    }
+
+    .pos-line__details {
+      font-size: 0.82rem;
+      color: var(--color-cocoa-muted);
+    }
+
+    .pos-line__controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .btn-line-del {
+      background: none;
+      border: none;
+      color: #9e3d33;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .pos-order-note-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background-color: var(--color-cream);
+      font-size: 0.9rem;
+    }
+
+    /* Resumen y Cobro */
+    .pos-totals {
+      background-color: var(--color-sand);
+      border-radius: 18px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pos-totals__row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--color-cocoa-muted);
+    }
+
+    .pos-totals__grand {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 1.5px dashed rgba(74, 53, 37, 0.18);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--color-cocoa);
+    }
+
+    .pos-totals__grand strong {
+      font-family: var(--font-display);
+      font-size: 1.48rem;
+      color: var(--color-forest);
+    }
+
+    .pos-pay-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pos-pay-btn {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .pos-pay-btn input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pos-pay-btn span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 14px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-soft);
+      background-color: var(--color-cream);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all var(--transition);
+    }
+
+    .pos-pay-btn input:checked + span {
+      background-color: var(--color-forest);
+      border-color: var(--color-forest);
+      color: var(--color-white);
+      box-shadow: 0 6px 14px rgba(45, 90, 60, 0.2);
+    }
+
+    .pos-cash-helper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--color-cream);
+      border: 1px solid var(--border-soft);
+      padding: 9px 14px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .pos-cash-helper input {
+      width: 110px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background-color: var(--color-white);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .btn-charge-giant {
+      width: 100%;
+      padding: 15px 24px;
+      font-size: 1.08rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-forest);
+      color: var(--color-white);
+      border: none;
+      font-family: var(--font-display);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(45, 90, 60, 0.24);
+      transition: background-color var(--transition), transform var(--transition);
+    }
+
+    .btn-charge-giant:hover:not(:disabled) {
+      background-color: var(--color-forest-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-charge-giant:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Secciones inferiores: Historial y Corte de Caja */
+    .pos-admin-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .pos-admin-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pos-date-input {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-soft);
+      background-color: var(--color-cream);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .pos-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pos-filter-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background-color: var(--color-pistachio);
+      color: var(--color-cocoa);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .pos-filter-btn.is-active {
+      background-color: var(--color-forest);
+      color: var(--color-white);
+    }
+
+    .pos-table-wrap {
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--color-white);
+    }
+
+    .pos-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .pos-table th {
+      background-color: var(--color-sand);
+      color: var(--color-cocoa);
+      font-family: var(--font-display);
+      font-weight: 600;
+      text-align: left;
+      padding: 13px 16px;
+      white-space: nowrap;
+    }
+
+    .pos-table td {
+      padding: 13px 16px;
+      border-top: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+
+    .origin-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .origin-badge--web {
+      background-color: var(--color-sand);
+      color: var(--color-cocoa);
+    }
+
+    .origin-badge--pos {
+      background-color: var(--color-pistachio-soft);
+      color: var(--color-forest);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-badge--pending {
+      background-color: #fff1cc;
+      color: #8a5a00;
+    }
+
+    .status-badge--done {
+      background-color: var(--color-pistachio);
+      color: var(--color-forest);
+    }
+
+    .btn-deliver {
+      background-color: var(--color-forest);
+      color: var(--color-white);
+      border: none;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-deliver:hover {
+      background-color: var(--color-forest-hover);
+    }
+
+    /* Tarjetas KPI de Corte de Caja */
+    .cashcut-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background-color: var(--color-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-card--highlight {
+      background-color: var(--color-forest);
+      color: var(--color-white);
+    }
+
+    .kpi-card__label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0.86;
+    }
+
+    .kpi-card__value {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-forest);
+    }
+
+    .kpi-card--highlight .kpi-card__value {
+      color: var(--color-pistachio);
+    }
+
+    .kpi-card__sub {
+      font-size: 0.78rem;
+      opacity: 0.82;
+    }
+
+    .cuts-log-box {
+      margin-top: 18px;
+      background-color: var(--color-cream);
+      border-radius: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .cuts-log-box h4 {
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .cuts-log-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cut-chip {
+      background-color: var(--color-white);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .cut-ticket-pre {
+      background-color: var(--color-white);
+      border: 1px dashed rgba(74, 53, 37, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      max-height: 340px;
+      overflow-y: auto;
+      color: var(--color-cocoa);
+      margin: 12px 0 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .pos-workspace {
+        grid-template-columns: 1fr;
+      }
+      .pos-ticket {
+        position: static;
+      }
+      .pos-products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cashcut-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .pos-panel {
+        padding: 20px;
+      }
+      .pos-nav-shortcuts {
+        display: none;
+      }
+      .pos-products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cashcut-kpis {
+        grid-template-columns: 1fr;
+      }
+      .pos-header__inner {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media print {
+      body.pos-body > *:not(#cashcut-modal) {
+        display: none !important;
+      }
+      #cashcut-modal {
+        position: static !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        padding: 0 !important;
+      }
+      #cashcut-modal .modal__card {
+        box-shadow: none !important;
+        max-height: none !important;
+      }
+      #cashcut-modal .modal__close,
+      #cashcut-modal .receipt-actions {
+        display: none !important;
+      }
+      .cut-ticket-pre {
+        max-height: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="pos-body">
+  <!-- Ornamentos botánicos SVG sutiles iguales a index.html -->
+  <div class="botanical-bg botanical-bg--left" aria-hidden="true">
+    <svg viewBox="0 0 180 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22 250C40 180 65 115 110 40" stroke="#4A3525" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M52 180C22 162 12 135 28 112C50 124 62 152 52 180Z" stroke="#4A3525" stroke-width="1.5" fill="#B8DEC4" fill-opacity="0.22"/>
+      <path d="M68 148C98 145 122 125 122 98C95 98 74 118 68 148Z" stroke="#4A3525" stroke-width="1.5"/>
+    </svg>
+  </div>
+  <div class="botanical-bg botanical-bg--right" aria-hidden="true">
+    <svg viewBox="0 0 180 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M158 250C138 180 112 118 68 42" stroke="#4A3525" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M128 182C158 164 168 136 152 114C130 126 118 154 128 182Z" stroke="#4A3525" stroke-width="1.5" fill="#B8DEC4" fill-opacity="0.22"/>
+    </svg>
+  </div>
+
+  <!-- Encabezado limpio -->
+  <header class="pos-header">
+    <div class="pos-container pos-header__inner">
+      <div class="pos-brand">
+        <div class="pos-brand__logo">
+          <img src="assets/logo-kuma-dark.png" alt="Logo Kuma Dulce & Natural" />
+        </div>
+        <div class="pos-brand__titles">
+          <h1>Panel de trabajadores KUMA</h1>
+          <p>Universidad Anáhuac Oaxaca</p>
+        </div>
+      </div>
+
+      <div class="pos-header__right">
+        <nav class="pos-nav-shortcuts" aria-label="Accesos rápidos POS">
+          <a href="#pos-venta" class="pos-shortcut-btn">🛒 Venta Rápida</a>
+          <a href="#pos-historial" class="pos-shortcut-btn">
+            📋 Pedidos del Día
+            <span class="pos-pending-badge" id="pending-orders-badge">0</span>
+          </a>
+          <a href="#pos-corte" class="pos-shortcut-btn">💰 Corte de Caja</a>
+        </nav>
+
+        <div class="pos-clock" aria-live="off">
+          <span class="pos-clock__time" id="pos-clock-time">00:00:00</span>
+          <span class="pos-clock__date" id="pos-clock-date">----/--/--</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="pos-container pos-main">
+    <!-- Sección Superior en 2 Columnas: Venta Rápida + Ticket Activo -->
+    <section class="pos-workspace" id="pos-venta">
+      <!-- Columna Izquierda: Productos para Venta Rápida -->
+      <div class="pos-panel">
+        <div class="pos-panel__head">
+          <div>
+            <span class="pos-panel__eyebrow">Mostrador</span>
+            <h2 class="pos-panel__title">Venta Rápida en Mostrador</h2>
+          </div>
+        </div>
+
+        <div class="pos-products-grid" id="pos-products-grid">
+          <!-- Renderizado desde data.js por pos.js -->
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Ticket de Venta Activo -->
+      <aside class="pos-panel pos-ticket" aria-label="Ticket de venta activo">
+        <div class="pos-panel__head" style="margin-bottom: 0;">
+          <div>
+            <span class="pos-panel__eyebrow">Orden actual</span>
+            <h2 class="pos-panel__title">Ticket de Venta</h2>
+          </div>
+          <span id="pos-items-badge" class="badge-session">0 ítems</span>
+        </div>
+
+        <div class="pos-customer-bar">
+          <input
+            type="text"
+            id="pos-customer-name"
+            placeholder="Nombre del cliente (opcional)"
+            aria-label="Nombre del cliente"
+          />
+          <button type="button" class="btn-clear-ticket" id="btn-clear-ticket">Vaciar</button>
+        </div>
+
+        <div class="pos-ticket__list" id="pos-ticket-list">
+          <!-- Ítems activos renderizados por pos.js -->
+        </div>
+
+        <div>
+          <input
+            type="text"
+            id="pos-general-note"
+            class="pos-order-note-input"
+            maxlength="140"
+            placeholder="Notas de la orden (ej. poca nutella, sin hielo...)"
+            aria-label="Notas rápidas de la orden"
+          />
+        </div>
+
+        <div class="pos-totals">
+          <div class="pos-totals__row">
+            <span>Subtotal base</span>
+            <span id="pos-subtotal">$0 MXN</span>
+          </div>
+          <div class="pos-totals__row">
+            <span>Ingredientes extra</span>
+            <span id="pos-extras-total">$0 MXN</span>
+          </div>
+          <div class="pos-totals__grand">
+            <span>Total a cobrar</span>
+            <strong id="pos-grand-total">$0 MXN</strong>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="font-size: 0.9rem;">Método de pago</label>
+          <div class="pos-pay-selector" role="radiogroup" aria-label="Método de pago POS">
+            <label class="pos-pay-btn">
+              <input type="radio" name="posPayMethod" value="Efectivo" checked />
+              <span>💵 Efectivo</span>
+            </label>
+            <label class="pos-pay-btn">
+              <input type="radio" name="posPayMethod" value="Tarjeta" />
+              <span>💳 Tarjeta</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pos-cash-helper" id="pos-cash-helper">
+          <label for="pos-cash-received">Recibido ($):</label>
+          <input type="number" id="pos-cash-received" min="0" step="1" placeholder="Opcional" />
+          <span>Cambio: <strong id="pos-cash-change" style="color: var(--color-forest);">$0 MXN</strong></span>
+        </div>
+
+        <button type="button" class="btn-charge-giant" id="btn-charge-pos" disabled>
+          Cobrar y Registrar Venta
+        </button>
+      </aside>
+    </section>
+
+    <!-- Panel Inferior: Historial y Corte de Caja -->
+    <section class="pos-admin-grid">
+      <!-- Historial de Pedidos -->
+      <div class="pos-panel" id="pos-historial">
+        <div class="pos-panel__head">
+          <div>
+            <span class="pos-panel__eyebrow">Seguimiento del día</span>
+            <h2 class="pos-panel__title">Historial de Pedidos</h2>
+          </div>
+
+          <div class="pos-admin-toolbar">
+            <input type="date" id="pos-date-picker" class="pos-date-input" aria-label="Seleccionar fecha" />
+            <div class="pos-filters">
+              <button type="button" class="pos-filter-btn is-active" data-order-filter="Todos">Todos</button>
+              <button type="button" class="pos-filter-btn" data-order-filter="Pendientes">Pendientes</button>
+              <button type="button" class="pos-filter-btn" data-order-filter="Web">Web</button>
+              <button type="button" class="pos-filter-btn" data-order-filter="Local">Local</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pos-table-wrap">
+          <table class="pos-table">
+            <thead>
+              <tr>
+                <th>Folio</th>
+                <th>Hora</th>
+                <th>Cliente</th>
+                <th>Detalle del Pedido</th>
+                <th>Total</th>
+                <th>Pago</th>
+                <th>Origen</th>
+                <th>Estado / Acción</th>
+              </tr>
+            </thead>
+            <tbody id="pos-orders-tbody">
+              <!-- Renderizado por pos.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Corte de Caja por Hora -->
+      <div class="pos-panel" id="pos-corte">
+        <div class="pos-panel__head">
+          <div>
+            <span class="pos-panel__eyebrow">Resumen financiero</span>
+            <h2 class="pos-panel__title">Corte de Caja por Hora</h2>
+          </div>
+
+          <button type="button" class="btn btn--primary" id="btn-generate-cut">
+            Generar Corte de Caja
+          </button>
+        </div>
+
+        <div class="cashcut-kpis">
+          <div class="kpi-card kpi-card--highlight">
+            <span class="kpi-card__label">Total General del Día</span>
+            <span class="kpi-card__value" id="kpi-total-day">$0 MXN</span>
+            <span class="kpi-card__sub" id="kpi-tx-count">0 ventas</span>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-card__label">Total en Efectivo</span>
+            <span class="kpi-card__value" id="kpi-total-cash">$0 MXN</span>
+            <span class="kpi-card__sub">Cobros en efectivo</span>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-card__label">Total con Tarjeta</span>
+            <span class="kpi-card__value" id="kpi-total-card">$0 MXN</span>
+            <span class="kpi-card__sub">Terminal y tienda web</span>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-card__label">Promedio por Hora</span>
+            <span class="kpi-card__value" id="kpi-hourly-avg">$0 MXN</span>
+            <span class="kpi-card__sub" id="kpi-active-hours">0 horas activas</span>
+          </div>
+        </div>
+
+        <div class="pos-table-wrap">
+          <table class="pos-table">
+            <thead>
+              <tr>
+                <th>Rango de Hora</th>
+                <th>Ventas</th>
+                <th>Efectivo</th>
+                <th>Tarjeta</th>
+                <th>Total Hora</th>
+              </tr>
+            </thead>
+            <tbody id="pos-hourly-tbody">
+              <!-- Desglose por hora renderizado por pos.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cuts-log-box">
+          <h4>Cortes guardados en esta fecha</h4>
+          <div class="cuts-log-list" id="pos-saved-cuts">
+            <span style="font-size: 0.85rem; color: var(--color-cocoa-muted);">Sin cortes generados todavía.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Overlay compartido -->
+  <div class="overlay" id="pos-overlay" aria-hidden="true"></div>
+
+  <!-- Modal de Personalización POS (Crepas, Waffles y Combos) -->
+  <div class="modal" id="pos-express-modal" role="dialog" aria-modal="true" aria-labelledby="express-title" aria-hidden="true">
+    <div class="modal__card modal__card--wide" style="max-width: 640px;">
+      <button type="button" class="icon-close modal__close" id="btn-close-express" aria-label="Cerrar">&times;</button>
+
+      <div class="custom-product-head" style="margin-bottom: 16px; padding-bottom: 14px;">
+        <img id="express-img" src="assets/crepa helado.jpg" alt="" class="custom-product-head__img" style="width: 78px; height: 78px;" />
+        <div>
+          <span class="custom-product-head__cat" id="express-cat">Crepas</span>
+          <h2 id="express-title" style="font-size: 1.35rem;">Crepa Sencilla</h2>
+          <p class="custom-product-head__base">Precio base: <strong id="express-base-price">$70 MXN</strong></p>
+        </div>
+      </div>
+
+      <form id="pos-express-form" class="custom-form" style="gap: 14px;">
+        <div class="form-group" id="express-combo-group" hidden>
+          <label class="form-label" id="express-combo-label">Elige el postre del combo</label>
+          <div class="option-pills" id="express-combo-options"></div>
+        </div>
+
+        <div class="pair-items-grid" id="express-pair-group" hidden></div>
+
+        <div class="form-group" id="express-sweet-group">
+          <label class="form-label">Base dulce incluida</label>
+          <div class="option-pills" id="express-sweet-options"></div>
+        </div>
+
+        <div class="form-group" id="express-fruit-group">
+          <label class="form-label">1 fruta incluida</label>
+          <div class="option-pills" id="express-fruit-options"></div>
+        </div>
+
+        <div class="form-group" id="express-extras-group">
+          <label class="form-label">Ingredientes Extra <span class="label-hint">(+$10 MXN c/u)</span></label>
+          <div class="extras-grid" id="express-extras-options"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="express-note">Especificaciones del cliente</label>
+          <input
+            type="text"
+            id="express-note"
+            class="form-input"
+            maxlength="140"
+            placeholder="Ej. sin plátano, poca Nutella, bien doradito..."
+          />
+        </div>
+
+        <div class="custom-form__footer">
+          <button type="button" class="btn btn--outline" id="btn-cancel-express">Cancelar</button>
+          <button type="submit" class="btn btn--primary custom-submit-btn" id="btn-submit-express">
+            Agregar a la orden • <span id="express-live-price">$70 MXN</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Ticket de Cierre / Corte de Caja -->
+  <div class="modal" id="cashcut-modal" role="dialog" aria-modal="true" aria-labelledby="cashcut-modal-title" aria-hidden="true">
+    <div class="modal__card modal__card--compact receipt-card" style="max-width: 500px;">
+      <button type="button" class="icon-close modal__close" id="btn-close-cashcut" aria-label="Cerrar corte">&times;</button>
+
+      <div class="receipt-top">
+        <div class="receipt-check" aria-hidden="true">✓</div>
+        <span class="receipt-status">Corte Registrado</span>
+        <h2 id="cashcut-modal-title">Cierre de Turno / Corte de Caja</h2>
+        <p class="receipt-folio" id="cashcut-folio">#CORTE-001</p>
+      </div>
+
+      <pre class="cut-ticket-pre" id="cashcut-ticket-text"></pre>
+
+      <div class="receipt-actions">
+        <button type="button" class="btn btn--outline" id="btn-download-cut">Exportar .TXT</button>
+        <button type="button" class="btn btn--primary" id="btn-print-cut">Imprimir Corte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificaciones Toast -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="pos.js"></script>
+</body>
+</html>

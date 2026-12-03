@@ -332,11 +332,6 @@ a {
   border: 2px solid var(--color-cream);
 }
 
-.navbar__cta {
-  padding: 9px 20px;
-  font-size: 0.94rem;
-}
-
 .navbar__hamburger {
   display: none;
   flex-direction: column;
@@ -1458,6 +1453,71 @@ a {
   white-space: nowrap;
 }
 
+.extra-flavor-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background-color: var(--color-pistachio-soft);
+  border: 1.5px solid var(--color-forest);
+}
+
+.extra-flavor-row__label {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.extra-flavor-row .option-pill span {
+  padding: 5px 13px;
+  font-size: 0.84rem;
+  background-color: var(--color-white);
+}
+
+.extra-flavor-row .option-pill input:checked + span {
+  background-color: var(--color-forest);
+  color: var(--color-white);
+}
+
+.pair-items-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pair-item-box {
+  background-color: var(--color-cream);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pair-item-box__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--color-forest);
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(74, 53, 37, 0.16);
+}
+
+.pair-item-box .option-pill span,
+.pair-item-box .extra-check {
+  background-color: var(--color-white);
+}
+
+.pair-item-box .extra-check:has(input:checked) {
+  background-color: var(--color-pistachio-soft);
+}
+
 .form-textarea,
 .form-input {
   width: 100%;
@@ -1706,16 +1766,11 @@ a {
   border-radius: 14px;
   border: 1.5px solid var(--border-soft);
   background-color: var(--color-cream);
-  cursor: pointer;
   font-weight: 700;
   font-size: 0.93rem;
 }
 
-.payment-option input {
-  accent-color: var(--color-forest);
-}
-
-.payment-option:has(input:checked) {
+.payment-option.is-selected {
   border-color: var(--color-forest);
   background-color: var(--color-pistachio-soft);
 }
@@ -1978,7 +2033,6 @@ a {
 
 @media (max-width: 760px) {
   .navbar__links,
-  .navbar__cta,
   .btn-account {
     display: none;
   }

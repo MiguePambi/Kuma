@@ -70,8 +70,6 @@
           <span class="cart-badge" id="cart-count">0</span>
         </button>
 
-        <a href="#menu" class="btn btn--outline navbar__cta" id="btn-hacer-pedido">Hacer Pedido</a>
-
         <button type="button" class="navbar__hamburger" id="btn-mobile-menu" aria-label="Abrir menú móvil" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
@@ -171,15 +169,6 @@
           <button type="button" class="filter-pill is-active" data-category="Todos" role="tab" aria-selected="true">
             Todos 🍽️
           </button>
-          <button type="button" class="filter-pill" data-category="Crepas" role="tab" aria-selected="false">
-            Crepas 🍓
-          </button>
-          <button type="button" class="filter-pill" data-category="Waffles" role="tab" aria-selected="false">
-            Waffles 🧇
-          </button>
-          <button type="button" class="filter-pill" data-category="Chocomio" role="tab" aria-selected="false">
-            Chocomio 🍫
-          </button>
           <button type="button" class="filter-pill" data-category="Combos Kuma" role="tab" aria-selected="false">
             Combos Kuma 🎁
           </button>
@@ -196,7 +185,7 @@
       <div class="container">
         <div class="combos-banner">
           <div class="combos-banner__header">
-            <span class="badge-savings">Ahorra $20 MXN en cada combo</span>
+            <span class="badge-savings">Ahorra hasta $50 MXN en nuestros combos</span>
             <h2 class="section-title">Combos Kuma • La dupla perfecta</h2>
             <p class="section-desc">
               Combina tu crepa o waffle favorito con un Chocomio frío y espumoso de Chocolate Mayordomo.
@@ -206,12 +195,12 @@
           <div class="combos-grid">
             <article class="combo-card combo-card--clasico">
               <div class="combo-card__media">
-                <img src="assets/Combo kuma clásico.jpg" alt="Combo Kuma Clásico con Crepa o Waffle sencillo y Chocomio" />
+                <img src="assets/Combo kuma individual.jpg" alt="Combo Kuma Individual con Crepa o Waffle sencillo y Chocomio" />
                 <span class="combo-card__tag">Ahorro $20 MXN</span>
               </div>
               <div class="combo-card__body">
                 <div class="combo-card__top">
-                  <h3>Combo Kuma Clásico</h3>
+                  <h3>Combo Kuma Individual</h3>
                   <div class="combo-card__prices">
                     <span class="price-old">$120</span>
                     <span class="price-current">$100 MXN</span>
@@ -220,30 +209,30 @@
                 <p>
                   1 Crepa sencilla o Waffle sencillo a elección (con base dulce y 1 fruta) + 1 Chocomio frío con abundante espuma.
                 </p>
-                <button type="button" class="btn btn--primary btn-order-combo" data-product-id="combo-clasico">
-                  Ordenar Combo Clásico
+                <button type="button" class="btn btn--primary btn-order-combo" data-product-id="combo-individual">
+                  Ordenar Combo Individual
                 </button>
               </div>
             </article>
 
             <article class="combo-card combo-card--especial">
               <div class="combo-card__media">
-                <img src="assets/Combo kuma especial.jpg" alt="Combo Kuma Especial con Crepa o Waffle con helado y Chocomio" />
-                <span class="combo-card__tag combo-card__tag--dark">Favorito Campus • -$20 MXN</span>
+                <img src="assets/combo kuma pareja.jpg" alt="Combo Kuma Pareja con 2 Crepas o Waffles sencillos y 2 Chocomios" />
+                <span class="combo-card__tag combo-card__tag--dark">Favorito Campus • -$50 MXN</span>
               </div>
               <div class="combo-card__body">
                 <div class="combo-card__top">
-                  <h3>Combo Kuma Especial</h3>
+                  <h3>Combo Kuma Pareja</h3>
                   <div class="combo-card__prices">
-                    <span class="price-old">$130</span>
-                    <span class="price-current">$110 MXN</span>
+                    <span class="price-old">$240</span>
+                    <span class="price-current">$190 MXN</span>
                   </div>
                 </div>
                 <p>
-                  1 Crepa con helado o Waffle con helado a elección (bola de vainilla, base dulce y 1 fruta) + 1 Chocomio frío.
+                  2 crepas o waffles sencillos a elección (iguales o combinados) + 2 Chocomios fríos. Personaliza cada postre a tu gusto.
                 </p>
-                <button type="button" class="btn btn--primary btn-order-combo" data-product-id="combo-especial">
-                  Ordenar Combo Especial
+                <button type="button" class="btn btn--primary btn-order-combo" data-product-id="combo-pareja">
+                  Ordenar Combo Pareja
                 </button>
               </div>
             </article>
@@ -412,9 +401,12 @@
       <form id="customize-form" class="custom-form">
         <!-- Selección de producto base en combos (Crepa vs Waffle) -->
         <div class="form-group" id="combo-base-group" hidden>
-          <label class="form-label">Elige tu postre del combo</label>
+          <label class="form-label" id="combo-base-label">Elige tu postre del combo</label>
           <div class="option-pills" id="combo-base-options"></div>
         </div>
+
+        <!-- Personalización doble para Combo Kuma Pareja -->
+        <div class="pair-items-grid" id="pair-customize-group" hidden></div>
 
         <!-- Selección de base dulce (Nutella, Cajeta, Lechera, Mermelada de fresa) -->
         <div class="form-group" id="sweet-base-group">
@@ -429,7 +421,7 @@
         </div>
 
         <!-- Ingredientes Extra (+$10 MXN c/u) -->
-        <div class="form-group">
+        <div class="form-group" id="extras-group">
           <label class="form-label">Ingredientes Extra <span class="label-hint">(+$10 MXN c/u)</span></label>
           <div class="extras-grid" id="extras-options"></div>
         </div>
@@ -572,7 +564,7 @@
 
       <div class="checkout-header">
         <span class="section-eyebrow">Finalizar Pedido</span>
-        <h2 id="checkout-title">Pago y Entrega en Campus</h2>
+        <h2 id="checkout-title">Pago con Tarjeta</h2>
       </div>
 
       <form id="checkout-form" class="checkout-form" novalidate>
@@ -591,29 +583,9 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="checkout-delivery-point">Punto de entrega en campus</label>
-              <select id="checkout-delivery-point" class="form-input" required>
-                <option value="Puesto Kuma">Puesto Kuma (Zona de Emprendimiento)</option>
-                <option value="Explanada Central">Explanada Central</option>
-                <option value="Edificio de Ingeniería">Edificio de Ingeniería</option>
-              </select>
-            </div>
-
-            <div class="form-group">
               <label class="form-label">Método de pago</label>
-              <div class="payment-methods" role="radiogroup" aria-label="Método de pago">
-                <label class="payment-option is-selected">
-                  <input type="radio" name="paymentMethod" value="Tarjeta de Débito/Crédito" checked />
-                  <span>💳 Tarjeta Débito / Crédito</span>
-                </label>
-                <label class="payment-option">
-                  <input type="radio" name="paymentMethod" value="Transferencia SPEI" />
-                  <span>🏦 Transferencia SPEI</span>
-                </label>
-                <label class="payment-option">
-                  <input type="radio" name="paymentMethod" value="Efectivo al recoger" />
-                  <span>💵 Efectivo al recoger</span>
-                </label>
+              <div class="payment-option is-selected">
+                <span>💳 Tarjeta de Débito / Crédito</span>
               </div>
             </div>
 
@@ -654,30 +626,6 @@
                   />
                 </div>
               </div>
-            </div>
-
-            <!-- Panel SPEI -->
-            <div class="payment-panel payment-panel--spei" id="panel-spei" hidden>
-              <p class="spei-title">Datos para Transferencia SPEI</p>
-              <div class="spei-box">
-                <div><span>Banco:</span> <strong>BBVA México</strong></div>
-                <div><span>Beneficiario:</span> <strong>Kuma Dulce &amp; Natural</strong></div>
-                <div>
-                  <span>CLABE:</span>
-                  <strong id="spei-clabe">0121 8001 5543 9821 04</strong>
-                </div>
-                <div><span>Concepto:</span> <strong>Pedido Kuma Anáhuac</strong></div>
-              </div>
-              <button type="button" class="btn btn--pistachio btn--sm" id="btn-copy-clabe">
-                Copiar CLABE
-              </button>
-            </div>
-
-            <!-- Panel Efectivo -->
-            <div class="payment-panel payment-panel--cash" id="panel-cash" hidden>
-              <p>
-                Pagarás en efectivo directamente al recibir tu pedido en el punto seleccionado. Te recomendamos indicar si requieres cambio en las notas o al entregar.
-              </p>
             </div>
 
             <p class="form-error" id="checkout-error" role="alert"></p>

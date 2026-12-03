@@ -26,12 +26,12 @@ window.KUMA_DATA = {
   ],
 
   extraIngredients: [
-    { id: 'extra-helado', name: 'Bola de helado extra', price: 10 },
+    { id: 'extra-helado', name: 'Bola de helado', price: 10, flavors: ['Vainilla', 'Chocolate'] },
     { id: 'extra-fresa', name: 'Fresa natural', price: 10 },
     { id: 'extra-platano', name: 'Plátano', price: 10 },
     { id: 'extra-nuez', name: 'Nuez troceada', price: 10 },
-    { id: 'extra-philadelphia', name: 'Queso crema Philadelphia', price: 10 },
-    { id: 'extra-chispas', name: 'Chispas de chocolate / Oreo', price: 10 },
+    { id: 'extra-philadelphia', name: 'Philadelphia', price: 10 },
+    { id: 'extra-oreo', name: 'Galleta Oreo', price: 10 },
     { id: 'extra-mms', name: "M&M's", price: 10 }
   ],
 
@@ -73,28 +73,30 @@ window.KUMA_DATA = {
       comboOptions: null
     },
     {
-      id: 'combo-clasico',
-      name: 'Combo Kuma Clásico',
+      id: 'combo-individual',
+      name: 'Combo Kuma Individual',
       category: 'Combos Kuma',
       price: 100,
-      image: 'assets/Combo kuma clásico.jpg',
+      image: 'assets/Combo kuma individual.jpg',
       description:
         '1 Crepa sencilla o Waffle sencillo a elección + 1 Chocomio frío (ahorro de $20 MXN).',
       hasSweetBase: true,
       hasFruit: true,
+      isPairCombo: false,
       comboOptions: ['Crepa sencilla', 'Waffle sencillo']
     },
     {
-      id: 'combo-especial',
-      name: 'Combo Kuma Especial',
+      id: 'combo-pareja',
+      name: 'Combo Kuma Pareja',
       category: 'Combos Kuma',
-      price: 110,
-      image: 'assets/Combo kuma especial.jpg',
+      price: 190,
+      image: 'assets/combo kuma pareja.jpg',
       description:
-        '1 Crepa con helado o Waffle con helado a elección + 1 Chocomio frío (ahorro de $20 MXN).',
+        '2 crepas o waffles sencillos a elección + 2 Chocomios fríos (ahorro de $50 MXN).',
       hasSweetBase: true,
       hasFruit: true,
-      comboOptions: ['Crepa con helado', 'Waffle con helado']
+      isPairCombo: true,
+      comboOptions: ['1 Crepa + 1 Waffle', '2 Crepas sencillas', '2 Waffles sencillos']
     }
   ]
 };
