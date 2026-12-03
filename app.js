@@ -10,123 +10,58 @@
     emailVerification
   } = window.KUMA_DATA;
 
+  const cloud = window.kumaCloud;
+
   /**
-   * Capa de abstracción de datos (dbService)
-   * Respaldada por localStorage en Fase 1, lista para conectar Supabase en Fase 2.
+   * Capa de abstracción local del carrito + puente hacia Supabase / localStorage (kumaCloud)
    */
   const dbService = {
-    KEYS: {
-      USERS: 'kuma_users',
-      SESSION: 'kuma_session',
-      ORDERS: 'kuma_orders',
-      CART: 'kuma_cart'
-    },
-
-    _readJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
-    },
-
-    _writeJSON(key, value) {
-      localStorage.setItem(key, JSON.stringify(value));
-    },
-
-    getSession() {
-      return this._readJSON(this.KEYS.SESSION, null);
-    },
-
-    emailExists(email) {
-      const cleanEmail = email.trim().toLowerCase();
-      const users = this._readJSON(this.KEYS.USERS, []);
-      return users.some((u) => u.email === cleanEmail);
-    },
-
-    registerUser({ name, email, password }) {
-      const cleanEmail = email.trim().toLowerCase();
-      const cleanName = name.trim();
-      const users = this._readJSON(this.KEYS.USERS, []);
-
-      if (users.some((u) => u.email === cleanEmail)) {
-        throw new Error('Ya existe una cuenta registrada con ese correo.');
-      }
-
-      const newUser = {
-        id: 'usr_' + Date.now(),
-        name: cleanName,
-        email: cleanEmail,
-        password
-      };
-
-      users.push(newUser);
-      this._writeJSON(this.KEYS.USERS, users);
-
-      const session = { id: newUser.id, name: newUser.name, email: newUser.email };
-      this._writeJSON(this.KEYS.SESSION, session);
-      return session;
-    },
-
-    loginUser({ email, password }) {
-      const cleanEmail = email.trim().toLowerCase();
-      const users = this._readJSON(this.KEYS.USERS, []);
-      const found = users.find((u) => u.email === cleanEmail && u.password === password);
-
-      if (!found) {
-        throw new Error('Correo o contraseña incorrectos.');
-      }
-
-      const session = { id: found.id, name: found.name, email: found.email };
-      this._writeJSON(this.KEYS.SESSION, session);
-      return session;
-    },
-
-    logout() {
-      localStorage.removeItem(this.KEYS.SESSION);
-    },
+    CART_KEY: 'kuma_cart',
 
     getCart() {
-      return this._readJSON(this.KEYS.CART, []);
+      try {
+        const raw = localStorage.getItem(this.CART_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
     },
 
     saveCart(cart) {
-      this._writeJSON(this.KEYS.CART, cart);
+      localStorage.setItem(this.CART_KEY, JSON.stringify(cart));
     },
 
-    getOrders() {
-      return this._readJSON(this.KEYS.ORDERS, []);
+    getSession() {
+      return cloud.getSession();
     },
 
-    createOrder({ customerName, customerEmail, paymentMethod, items, total }) {
-      const orders = this.getOrders();
-      const now = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-
-      const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-      const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-      const nextNum = orders.length + 1;
-      const folio = `#KUMA-${String(nextNum).padStart(3, '0')}`;
-
-      const order = {
-        folio,
-        customer: customerName,
-        customerEmail: customerEmail || null,
-        date,
-        time,
-        paymentMethod,
-        items,
-        total,
-        origin: 'web',
-        status: 'Recibido'
-      };
-
-      orders.push(order);
-      this._writeJSON(this.KEYS.ORDERS, orders);
-      return order;
+    logout() {
+      cloud.clearSession();
     }
   };
+
+  const REWARD_PRODUCT = {
+    id: 'premio-kuma-5',
+    name: '🎁 Premio 5/5',
+    category: 'Premio Boleto Kuma',
+    price: 0,
+    image: 'assets/crepa helado.jpg',
+    description:
+      'Crepa Sencilla o Waffle Sencillo gratis ($0 MXN base). Cada ingrediente extra suma +$10 MXN.',
+    hasSweetBase: true,
+    hasFruit: true,
+    isPairCombo: false,
+    isReward: true,
+    comboOptions: ['Crepa Sencilla', 'Waffle Sencillo']
+  };
+
+  function getUserGarritas(user) {
+    if (!user) return 0;
+    if (typeof user.garritas === 'number' && !Number.isNaN(user.garritas)) {
+      return Math.min(5, Math.max(0, user.garritas));
+    }
+    return 2;
+  }
 
   /* ------------------------------------------------------------------------
      Estado de la aplicación y referencias DOM
@@ -149,9 +84,17 @@
     // Navbar y móvil
     btnMobileMenu: document.getElementById('btn-mobile-menu'),
     mobileNav: document.getElementById('mobile-nav'),
+    btnGarritas: document.getElementById('btn-garritas'),
+    navGarritasLabel: document.getElementById('nav-garritas-label'),
+    btnGarritasMobile: document.getElementById('btn-garritas-mobile'),
     btnAccount: document.getElementById('btn-account'),
     btnAccountMobile: document.getElementById('btn-account-mobile'),
     accountLabel: document.getElementById('account-label'),
+
+    // Franja invitados y barra de progreso en carrito
+    guestLoyaltyBanner: document.getElementById('guest-loyalty-banner'),
+    btnBannerRegister: document.getElementById('btn-banner-register'),
+    cartLoyaltyText: document.getElementById('cart-loyalty-text'),
 
     // Carrito
     btnOpenCart: document.getElementById('btn-open-cart'),
@@ -162,6 +105,16 @@
     cartItemsContainer: document.getElementById('cart-items-container'),
     cartTotal: document.getElementById('cart-total'),
     btnProceedCheckout: document.getElementById('btn-proceed-checkout'),
+
+    // Modal Boleto Kuma
+    boletoModal: document.getElementById('boleto-modal'),
+    btnCloseBoleto: document.getElementById('btn-close-boleto'),
+    boletoUserName: document.getElementById('boleto-user-name'),
+    boletoProgressPill: document.getElementById('boleto-progress-pill'),
+    boletoRedeemedBadge: document.getElementById('boleto-redeemed-badge'),
+    boletoPawsGrid: document.getElementById('boleto-paws-grid'),
+    boletoStatusText: document.getElementById('boleto-status-text'),
+    btnRedeemReward: document.getElementById('btn-redeem-reward'),
 
     // Modal personalización
     customizeModal: document.getElementById('customize-modal'),
@@ -183,6 +136,7 @@
     extrasGroup: document.getElementById('extras-group'),
     extrasOptions: document.getElementById('extras-options'),
     customNotes: document.getElementById('custom-notes'),
+    customQtyControl: document.querySelector('#customize-form .qty-control'),
     customQtyMinus: document.getElementById('custom-qty-minus'),
     customQtyPlus: document.getElementById('custom-qty-plus'),
     customQtyValue: document.getElementById('custom-qty-value'),
@@ -219,6 +173,9 @@
     btnCloseCheckout: document.getElementById('btn-close-checkout'),
     checkoutForm: document.getElementById('checkout-form'),
     checkoutCustomerName: document.getElementById('checkout-customer-name'),
+    checkoutMethodLabel: document.getElementById('checkout-method-label'),
+    panelCard: document.getElementById('panel-card'),
+    panelFreeReward: document.getElementById('panel-free-reward'),
     cardNumber: document.getElementById('card-number'),
     cardExpiry: document.getElementById('card-expiry'),
     cardCvv: document.getElementById('card-cvv'),
@@ -271,7 +228,7 @@
     dom.cartDrawer.classList.remove('is-open');
     dom.cartDrawer.setAttribute('aria-hidden', 'true');
 
-    [dom.customizeModal, dom.authModal, dom.checkoutModal, dom.receiptModal].forEach((modal) => {
+    [dom.customizeModal, dom.authModal, dom.boletoModal, dom.checkoutModal, dom.receiptModal].forEach((modal) => {
       modal.classList.remove('is-open');
       modal.setAttribute('aria-hidden', 'true');
     });
@@ -480,8 +437,11 @@
     });
   }
 
-  function openCustomizeModal(productId) {
-    const product = products.find((p) => p.id === productId);
+  function openCustomizeModal(productOrId) {
+    const product =
+      typeof productOrId === 'string'
+        ? products.find((p) => p.id === productOrId)
+        : productOrId;
     if (!product) return;
 
     state.customizingProduct = product;
@@ -492,16 +452,23 @@
     dom.customCategory.textContent = product.category;
     dom.customTitle.textContent = product.name;
     dom.customDesc.textContent = product.description;
-    dom.customBasePrice.textContent = formatMXN(product.price);
+    dom.customBasePrice.textContent = product.isReward ? '$0 MXN (Premio 5/5)' : formatMXN(product.price);
     dom.customNotes.value = '';
     dom.customQtyValue.textContent = '1';
+    if (dom.customQtyControl) {
+      dom.customQtyControl.hidden = Boolean(product.isReward);
+    }
 
-    // Opciones de combo
+    // Opciones de combo o premio
     if (product.comboOptions && product.comboOptions.length) {
       dom.comboBaseGroup.hidden = false;
-      dom.comboBaseLabel.textContent = product.isPairCombo
-        ? 'Elige la combinación de tus 2 postres'
-        : 'Elige tu postre del combo';
+      if (product.isReward) {
+        dom.comboBaseLabel.textContent = 'Elige tu premio gratis';
+      } else {
+        dom.comboBaseLabel.textContent = product.isPairCombo
+          ? 'Elige la combinación de tus 2 postres'
+          : 'Elige tu postre del combo';
+      }
       dom.comboBaseOptions.innerHTML = product.comboOptions
         .map(
           (opt, idx) => `
@@ -666,6 +633,16 @@
     const extrasTotal = extras.reduce((sum, item) => sum + item.price, 0);
     const unitPrice = product.price + extrasTotal;
 
+    const itemName = product.isReward
+      ? `🎁 Premio 5/5: ${comboChoice} ($0 base${extras.length ? ' + extras' : ''})`
+      : product.name;
+
+    if (product.isReward && state.cart.some((item) => item.isReward)) {
+      showToast('Ya tienes tu Premio 5/5 agregado en el carrito');
+      closeAllOverlays();
+      return;
+    }
+
     const signature = JSON.stringify({
       id: product.id,
       comboChoice,
@@ -673,18 +650,19 @@
       fruit,
       pairDetails,
       extras: extras.map((x) => `${x.id}:${x.name}`).sort(),
-      note
+      note,
+      isReward: Boolean(product.isReward)
     });
 
     const existing = state.cart.find((item) => item.signature === signature);
-    if (existing) {
+    if (existing && !product.isReward) {
       existing.quantity += state.customQty;
     } else {
       state.cart.push({
         uid: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         signature,
         productId: product.id,
-        name: product.name,
+        name: itemName,
         category: product.category,
         comboChoice,
         sweetBase,
@@ -692,15 +670,20 @@
         pairDetails,
         extras,
         note,
+        isReward: Boolean(product.isReward),
         unitPrice,
-        quantity: state.customQty
+        quantity: product.isReward ? 1 : state.customQty
       });
     }
 
     dbService.saveCart(state.cart);
     renderCart();
     closeAllOverlays();
-    showToast(`Se agregó ${product.name} al carrito 🐻`);
+    showToast(
+      product.isReward
+        ? '🎁 Premio 5/5 agregado al carrito'
+        : `Se agregó ${product.name} al carrito 🐻`
+    );
   }
 
   /* ------------------------------------------------------------------------
@@ -731,6 +714,41 @@
     return parts.join(' • ');
   }
 
+  function renderCartLoyaltyBanner() {
+    if (!dom.cartLoyaltyText) return;
+
+    if (!state.session) {
+      dom.cartLoyaltyText.innerHTML =
+        '🐾 Inicia sesión o crea tu cuenta: recibe <strong>2 garritas de oso gratis</strong> al registrarte y cada <strong>5 garritas</strong> llévate Crepa o Waffle gratis';
+      return;
+    }
+
+    const g = getUserGarritas(state.session);
+    const hasRewardInCart = state.cart.some((i) => i.isReward);
+
+    if (hasRewardInCart) {
+      dom.cartLoyaltyText.innerHTML =
+        '🎁 Estás canjeando tu <strong>Premio 5/5 ($0 base)</strong>. Al confirmar, tu boleto se reiniciará en <strong>0/5 garritas</strong>.';
+      return;
+    }
+
+    if (g >= 5) {
+      dom.cartLoyaltyText.innerHTML =
+        '🎉 ¡Tienes <strong>5/5 garritas</strong>! Puedes canjear tu Crepa o Waffle Sencillo gratis desde tu Boleto Kuma';
+      return;
+    }
+
+    const nextG = Math.min(5, g + 1);
+    const faltan = 5 - nextG;
+    if (faltan === 0) {
+      dom.cartLoyaltyText.innerHTML =
+        '🐾 Con esta compra avanzarás a la <strong>Garrita 5 de 5</strong> (¡desbloquearás tu Crepa o Waffle gratis!)';
+    } else {
+      dom.cartLoyaltyText.innerHTML =
+        `🐾 Con esta compra avanzarás a la <strong>Garrita ${nextG} de 5</strong> (te ${faltan === 1 ? 'falta 1' : 'faltan ' + faltan} para tu Crepa o Waffle gratis)`;
+    }
+  }
+
   function renderCart() {
     const { count, total } = getCartStats();
     dom.cartCount.textContent = String(count);
@@ -738,6 +756,7 @@
       count === 1 ? '1 producto seleccionado' : `${count} productos seleccionados`;
     dom.cartTotal.textContent = formatMXN(total);
     dom.btnProceedCheckout.disabled = state.cart.length === 0;
+    renderCartLoyaltyBanner();
 
     if (state.cart.length === 0) {
       dom.cartItemsContainer.innerHTML = `
@@ -766,7 +785,7 @@
               <div class="qty-control">
                 <button type="button" class="qty-btn" data-cart-dec="${escapeHtml(item.uid)}" aria-label="Restar uno">−</button>
                 <span>${item.quantity}</span>
-                <button type="button" class="qty-btn" data-cart-inc="${escapeHtml(item.uid)}" aria-label="Sumar uno">+</button>
+                <button type="button" class="qty-btn" data-cart-inc="${escapeHtml(item.uid)}" aria-label="Sumar uno" ${item.isReward ? 'disabled' : ''}>+</button>
               </div>
               <button type="button" class="btn-remove-item" data-cart-remove="${escapeHtml(item.uid)}">Eliminar</button>
             </div>
@@ -779,6 +798,7 @@
   function updateCartItemQty(uid, delta) {
     const idx = state.cart.findIndex((i) => i.uid === uid);
     if (idx === -1) return;
+    if (state.cart[idx].isReward && delta > 0) return;
 
     state.cart[idx].quantity += delta;
     if (state.cart[idx].quantity <= 0) {
@@ -795,20 +815,113 @@
   }
 
   /* ------------------------------------------------------------------------
-     Modal de Cuenta / Sesión
+     Modal de Cuenta / Sesión y Boleto Digital de Garritas
      ------------------------------------------------------------------------ */
+  const CLAW_SVG = `
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <polygon points="6.5,5.9 7.2,3.4 7.9,5.9"/>
+      <polygon points="11.3,4.2 12,1.7 12.7,4.2"/>
+      <polygon points="16.1,5.9 16.8,3.4 17.5,5.9"/>
+      <polygon points="3.5,10 3.7,7.5 4.9,9.6"/>
+      <circle cx="7.2" cy="8.8" r="1.9"/>
+      <circle cx="12" cy="7.1" r="2"/>
+      <circle cx="16.8" cy="8.8" r="1.9"/>
+      <circle cx="4.5" cy="12.6" r="1.55"/>
+      <path d="M12 11.4c-3.1 0-5.6 2.2-5.6 4.9 0 1.8 1.4 3 3.2 3 1 0 1.7-.3 2.4-.3s1.4.3 2.4.3c1.8 0 3.2-1.2 3.2-3 0-2.7-2.5-4.9-5.6-4.9z"/>
+    </svg>
+  `;
+
   function updateAccountUI() {
     if (state.session) {
       const firstName = state.session.name.split(' ')[0];
+      const g = getUserGarritas(state.session);
       dom.accountLabel.textContent = firstName;
       dom.btnAccountMobile.textContent = `Cuenta (${firstName})`;
+
+      if (dom.btnGarritas) {
+        dom.btnGarritas.hidden = false;
+        dom.navGarritasLabel.textContent = `${g}/5 Garritas`;
+      }
+      if (dom.btnGarritasMobile) {
+        dom.btnGarritasMobile.hidden = false;
+        dom.btnGarritasMobile.textContent = `🐾 Mi Boleto Kuma (${g}/5 Garritas)`;
+      }
+      if (dom.guestLoyaltyBanner) {
+        dom.guestLoyaltyBanner.hidden = true;
+      }
     } else {
       dom.accountLabel.textContent = 'Iniciar sesión';
       dom.btnAccountMobile.textContent = 'Iniciar sesión';
+
+      if (dom.btnGarritas) dom.btnGarritas.hidden = true;
+      if (dom.btnGarritasMobile) dom.btnGarritasMobile.hidden = true;
+      if (dom.guestLoyaltyBanner) dom.guestLoyaltyBanner.hidden = false;
+    }
+    renderCartLoyaltyBanner();
+  }
+
+  function renderBoletoModal() {
+    if (!state.session) return;
+    const g = getUserGarritas(state.session);
+    const redeemed = state.session.recompensas_canjeadas || 0;
+    const rewardInCart = state.cart.some((i) => i.isReward);
+
+    dom.boletoUserName.textContent = state.session.name;
+    dom.boletoProgressPill.textContent = `${g}/5 garritas`;
+    dom.boletoRedeemedBadge.textContent = `Premios canjeados: ${redeemed}`;
+
+    dom.boletoPawsGrid.innerHTML = Array.from({ length: 5 }, (_, idx) => {
+      const num = idx + 1;
+      const isFilled = idx < g;
+      const isGift = redeemed === 0 && idx < 2;
+      return `
+        <div class="paw-slot ${isFilled ? 'is-filled' : ''}">
+          ${isGift ? '<span class="paw-slot__gift">Regalo</span>' : ''}
+          ${CLAW_SVG}
+          <span class="paw-slot__num">${num}/5</span>
+        </div>
+      `;
+    }).join('');
+
+    if (g >= 5) {
+      dom.boletoStatusText.textContent =
+        '🎉 ¡Felicidades, completaste 5/5 garritas! Canjea tu Crepa Sencilla o Waffle Sencillo gratis ($0 base, ingredientes extra +$10 c/u).';
+    } else if (redeemed === 0 && g === 2) {
+      dom.boletoStatusText.textContent =
+        '¡Ya tienes 2 garritas de oso gratis por crear tu cuenta! Te faltan 3 compras para tu Crepa o Waffle Sencillo gratis (ingredientes extra +$10 c/u).';
+    } else if (g === 0) {
+      dom.boletoStatusText.textContent =
+        'Tu boleto está en 0/5 garritas. Junta 5 compras para llevarte otra Crepa o Waffle Sencillo gratis (ingredientes extra +$10 c/u).';
+    } else {
+      const missing = 5 - g;
+      dom.boletoStatusText.textContent =
+        `¡Llevas ${g} de 5 garritas! Te ${missing === 1 ? 'falta 1 compra' : 'faltan ' + missing + ' compras'} para tu Crepa o Waffle Sencillo gratis (ingredientes extra +$10 c/u).`;
+    }
+
+    const canRedeem = g >= 5 && !rewardInCart;
+    dom.btnRedeemReward.disabled = !canRedeem;
+    dom.btnRedeemReward.classList.toggle('btn-redeem-ready', canRedeem);
+    if (rewardInCart) {
+      dom.btnRedeemReward.textContent = 'Premio ya agregado a tu carrito';
+    } else if (g >= 5) {
+      dom.btnRedeemReward.textContent = 'Canjear Crepa o Waffle Gratis';
+    } else {
+      dom.btnRedeemReward.textContent = `Canjear Crepa o Waffle Gratis (${g}/5)`;
     }
   }
 
-  function renderAuthModalState() {
+  async function openBoletoModal() {
+    if (!state.session) return;
+    const freshUser = await cloud.dbGetUserByEmail(state.session.email);
+    if (freshUser) {
+      state.session = cloud.saveSession(freshUser);
+      updateAccountUI();
+    }
+    renderBoletoModal();
+    openModal(dom.boletoModal);
+  }
+
+  async function renderAuthModalState() {
     dom.loginError.textContent = '';
     dom.registerError.textContent = '';
     dom.verifyError.textContent = '';
@@ -820,9 +933,10 @@
       dom.profileAvatar.textContent = state.session.name.charAt(0).toUpperCase();
       dom.profileName.textContent = state.session.name;
       dom.profileEmail.textContent = state.session.email;
+      dom.userRecentOrders.innerHTML = '<p class="cart-item__meta">Cargando pedidos...</p>';
 
-      const userOrders = dbService
-        .getOrders()
+      const allOrders = await cloud.dbGetOrders();
+      const userOrders = allOrders
         .filter((o) => o.customerEmail === state.session.email)
         .slice(-5)
         .reverse();
@@ -834,7 +948,7 @@
           .map(
             (o) => `
             <div class="recent-order-pill">
-              <span>${escapeHtml(o.folio)} • ${escapeHtml(o.date)}</span>
+              <span>${escapeHtml(o.folio)} • ${escapeHtml(o.date)} • ${escapeHtml(o.garrita_numero || '')}</span>
               <span>${formatMXN(o.total)}</span>
             </div>
           `
@@ -868,23 +982,39 @@
   }
 
   async function dispatchVerificationCode(pending) {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    pending.code = code;
-
     dom.verifyTargetEmail.textContent = pending.email;
     dom.verifyCodeInput.value = '';
     dom.verifyError.textContent = '';
+    dom.btnSendCode.disabled = true;
+    dom.btnResendCode.disabled = true;
 
-    const hasEmailJS =
-      emailVerification &&
-      emailVerification.emailjsPublicKey &&
-      emailVerification.emailjsServiceId &&
-      emailVerification.emailjsTemplateId;
+    try {
+      const otpResult = await cloud.dbSendSignupOtp({
+        name: pending.name,
+        email: pending.email,
+        password: pending.password
+      });
 
-    if (hasEmailJS) {
-      dom.btnSendCode.disabled = true;
-      dom.btnResendCode.disabled = true;
-      try {
+      if (otpResult.mode === 'supabase') {
+        pending.mode = 'supabase';
+        dom.verifyDeliveryNotice.textContent =
+          'Enviamos un código de verificación a tu correo mediante Supabase. Revísalo (también en spam) e ingrésalo aquí.';
+        switchAuthTab('verify');
+        showToast('Código enviado a tu correo');
+        return;
+      }
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      pending.mode = 'local';
+      pending.code = code;
+
+      const hasEmailJS =
+        emailVerification &&
+        emailVerification.emailjsPublicKey &&
+        emailVerification.emailjsServiceId &&
+        emailVerification.emailjsTemplateId;
+
+      if (hasEmailJS) {
         const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -906,17 +1036,17 @@
           'Enviamos un código de 6 dígitos a tu correo. Revísalo (también en spam) e ingrésalo aquí.';
         switchAuthTab('verify');
         showToast('Código enviado a tu correo');
-      } finally {
-        dom.btnSendCode.disabled = false;
-        dom.btnResendCode.disabled = false;
+        return;
       }
-      return;
-    }
 
-    dom.verifyDeliveryNotice.innerHTML =
-      `Modo demostración (sin servidor de correo conectado): tu código de verificación es <strong>${code}</strong>. Para enviarlo por correo real desde GitHub Pages configura EmailJS en <code>data.js</code>.`;
-    switchAuthTab('verify');
-    showToast('Código de verificación generado');
+      dom.verifyDeliveryNotice.innerHTML =
+        `Modo demostración (Supabase aún con llaves de ejemplo): tu código de verificación es <strong>${code}</strong>. Al pegar tus credenciales en <code>supabase-config.js</code> el código se enviará a tu correo real.`;
+      switchAuthTab('verify');
+      showToast('Código de verificación generado');
+    } finally {
+      dom.btnSendCode.disabled = false;
+      dom.btnResendCode.disabled = false;
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -935,8 +1065,29 @@
     }
 
     const { total } = getCartStats();
+    const isFreeRewardOrder = total === 0 && state.cart.some((i) => i.isReward);
+
     dom.checkoutError.textContent = '';
     dom.checkoutTotal.textContent = formatMXN(total);
+
+    if (dom.panelCard && dom.panelFreeReward && dom.checkoutMethodLabel) {
+      dom.panelCard.hidden = isFreeRewardOrder;
+      dom.panelFreeReward.hidden = !isFreeRewardOrder;
+      dom.checkoutMethodLabel.textContent = isFreeRewardOrder
+        ? '🎁 Canje Gratuito (Boleto 5/5 Garritas)'
+        : '💳 Tarjeta de Débito / Crédito';
+    }
+
+    const checkoutTitleEl = document.getElementById('checkout-title');
+    const confirmOrderBtn = document.getElementById('btn-confirm-order');
+    if (checkoutTitleEl) {
+      checkoutTitleEl.textContent = isFreeRewardOrder ? 'Canje de Premio 5/5' : 'Pago con Tarjeta';
+    }
+    if (confirmOrderBtn) {
+      confirmOrderBtn.textContent = isFreeRewardOrder
+        ? 'Confirmar Canje ($0 MXN)'
+        : 'Confirmar y Pagar Pedido';
+    }
 
     if (state.session) {
       dom.checkoutCustomerName.value = state.session.name;
@@ -987,7 +1138,15 @@
     return null;
   }
 
-  function handleCheckoutSubmit(e) {
+  function getLocalDateAndTime() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    return { date, time };
+  }
+
+  async function handleCheckoutSubmit(e) {
     e.preventDefault();
     dom.checkoutError.textContent = '';
 
@@ -998,47 +1157,110 @@
       return;
     }
 
-    const paymentMethod = 'Tarjeta de Débito/Crédito';
-    const cardErr = validateCardFields();
-    if (cardErr) {
-      dom.checkoutError.textContent = cardErr;
-      return;
+    const { total } = getCartStats();
+    const hasReward = state.cart.some((i) => i.isReward);
+    const isFreeRewardOrder = total === 0 && hasReward;
+    const paymentMethod = isFreeRewardOrder
+      ? 'Canje Gratis (5/5 Garritas)'
+      : 'Tarjeta de Débito/Crédito';
+
+    if (!isFreeRewardOrder) {
+      const cardErr = validateCardFields();
+      if (cardErr) {
+        dom.checkoutError.textContent = cardErr;
+        return;
+      }
     }
 
-    const { total } = getCartStats();
-    const orderItems = state.cart.map((item) => ({
-      productId: item.productId,
-      name: item.name,
-      category: item.category,
-      comboChoice: item.comboChoice,
-      sweetBase: item.sweetBase,
-      fruit: item.fruit,
-      pairDetails: item.pairDetails || null,
-      extras: item.extras,
-      note: item.note,
-      unitPrice: item.unitPrice,
-      quantity: item.quantity,
-      subtotal: item.unitPrice * item.quantity
-    }));
+    const confirmBtn = document.getElementById('btn-confirm-order');
+    if (confirmBtn) confirmBtn.disabled = true;
 
-    const createdOrder = dbService.createOrder({
-      customerName,
-      customerEmail: state.session ? state.session.email : null,
-      paymentMethod,
-      items: orderItems,
-      total
-    });
+    try {
+      const freshUser = state.session ? await cloud.dbGetUserByEmail(state.session.email) : null;
+      const currentUser = freshUser || state.session;
+      const currentG = currentUser ? getUserGarritas(currentUser) : 0;
+      const currentRedeemed = currentUser ? currentUser.recompensas_canjeadas || 0 : 0;
 
-    // Vaciar carrito y limpiar campos sensibles de tarjeta
-    state.cart = [];
-    dbService.saveCart(state.cart);
-    dom.cardNumber.value = '';
-    dom.cardExpiry.value = '';
-    dom.cardCvv.value = '';
-    renderCart();
+      let nextGarritas = currentG;
+      let nextRedeemed = currentRedeemed;
+      let garritaNumero = 'Sin cuenta (Invitado)';
 
-    showDigitalReceipt(createdOrder);
-    showToast(`Pago aprobado • Pedido ${createdOrder.folio} registrado`);
+      if (currentUser) {
+        if (hasReward) {
+          nextGarritas = 0;
+          nextRedeemed = currentRedeemed + 1;
+          garritaNumero = 'Premio 5/5';
+        } else if (currentG < 5) {
+          nextGarritas = currentG + 1;
+          garritaNumero =
+            nextGarritas === 5
+              ? 'Garrita 5/5 (¡Premio desbloqueado!)'
+              : `Garrita ${nextGarritas}/5`;
+        } else {
+          nextGarritas = 5;
+          garritaNumero = 'Garrita 5/5 (¡Premio desbloqueado!)';
+        }
+      }
+
+      const orderItems = state.cart.map((item) => ({
+        productId: item.productId,
+        name: item.name,
+        category: item.category,
+        comboChoice: item.comboChoice,
+        sweetBase: item.sweetBase,
+        fruit: item.fruit,
+        pairDetails: item.pairDetails || null,
+        extras: item.extras,
+        note: item.note,
+        isReward: Boolean(item.isReward),
+        unitPrice: item.unitPrice,
+        quantity: item.quantity,
+        subtotal: item.unitPrice * item.quantity
+      }));
+
+      const { date, time } = getLocalDateAndTime();
+      const createdOrder = await cloud.dbCreateOrder({
+        customerName,
+        customerEmail: currentUser ? currentUser.email : null,
+        date,
+        time,
+        paymentMethod,
+        items: orderItems,
+        total,
+        origin: 'web',
+        status: 'Recibido',
+        garrita_numero: garritaNumero
+      });
+
+      if (currentUser) {
+        const updated = await cloud.dbUpdateUserGarritas(currentUser.email, {
+          garritas: nextGarritas,
+          recompensas_canjeadas: nextRedeemed
+        });
+        if (updated) {
+          state.session = updated;
+          updateAccountUI();
+        }
+      }
+
+      state.cart = [];
+      dbService.saveCart(state.cart);
+      dom.cardNumber.value = '';
+      dom.cardExpiry.value = '';
+      dom.cardCvv.value = '';
+      renderCart();
+
+      showDigitalReceipt(createdOrder);
+      showToast(
+        hasReward
+          ? `🎁 Canje ${createdOrder.folio} confirmado • Nuevo boleto en 0/5 garritas`
+          : `Pago aprobado • Pedido ${createdOrder.folio} (${garritaNumero})`
+      );
+    } catch (err) {
+      dom.checkoutError.textContent = err.message || 'Ocurrió un error al registrar tu pedido.';
+    } finally {
+      if (confirmBtn) confirmBtn.disabled = false;
+    }
   }
 
   function showDigitalReceipt(order) {
@@ -1050,6 +1272,7 @@
       <div class="receipt-meta__row"><span>Fecha:</span><strong>${escapeHtml(order.date)}</strong></div>
       <div class="receipt-meta__row"><span>Hora:</span><strong>${escapeHtml(order.time)}</strong></div>
       <div class="receipt-meta__row"><span>Método de pago:</span><strong>${escapeHtml(order.paymentMethod)}</strong></div>
+      <div class="receipt-meta__row"><span>Boleto Kuma:</span><strong>${escapeHtml(order.garrita_numero || '—')}</strong></div>
       <div class="receipt-meta__row"><span>Origen:</span><strong>${escapeHtml(order.origin.toUpperCase())}</strong></div>
     `;
 
@@ -1120,9 +1343,15 @@
     });
 
     // Personalización
-    dom.comboBaseOptions.addEventListener('change', () => {
+    dom.comboBaseOptions.addEventListener('change', (e) => {
       if (state.customizingProduct && state.customizingProduct.isPairCombo) {
         syncPairBoxTitles();
+      }
+      if (state.customizingProduct && state.customizingProduct.isReward && e.target.value) {
+        dom.customImg.src =
+          e.target.value === 'Waffle Sencillo'
+            ? 'assets/waffle helado.jpg'
+            : 'assets/crepa helado.jpg';
       }
     });
     dom.fruitOptions.addEventListener('change', syncExtrasWithIncludedFruit);
@@ -1156,16 +1385,41 @@
     });
     dom.btnProceedCheckout.addEventListener('click', openCheckoutModal);
 
-    // Cuenta / Auth
-    const handleOpenAuth = () => {
+    // Cuenta / Auth y Boleto Kuma
+    const handleOpenAuth = (defaultTab = 'login') => {
       dom.mobileNav.classList.remove('is-open');
       state.redirectToCheckoutAfterAuth = false;
       state.pendingRegistration = null;
       renderAuthModalState();
+      if (!state.session && defaultTab === 'register') {
+        switchAuthTab('register');
+      }
       openModal(dom.authModal);
     };
-    dom.btnAccount.addEventListener('click', handleOpenAuth);
-    dom.btnAccountMobile.addEventListener('click', handleOpenAuth);
+    dom.btnAccount.addEventListener('click', () => handleOpenAuth('login'));
+    dom.btnAccountMobile.addEventListener('click', () => handleOpenAuth('login'));
+    if (dom.btnBannerRegister) {
+      dom.btnBannerRegister.addEventListener('click', () => handleOpenAuth('register'));
+    }
+    if (dom.btnGarritas) {
+      dom.btnGarritas.addEventListener('click', openBoletoModal);
+    }
+    if (dom.btnGarritasMobile) {
+      dom.btnGarritasMobile.addEventListener('click', () => {
+        dom.mobileNav.classList.remove('is-open');
+        dom.btnMobileMenu.setAttribute('aria-expanded', 'false');
+        openBoletoModal();
+      });
+    }
+    if (dom.btnCloseBoleto) {
+      dom.btnCloseBoleto.addEventListener('click', closeAllOverlays);
+    }
+    if (dom.btnRedeemReward) {
+      dom.btnRedeemReward.addEventListener('click', () => {
+        if (!state.session || getUserGarritas(state.session) < 5) return;
+        openCustomizeModal(REWARD_PRODUCT);
+      });
+    }
     dom.btnCloseAuth.addEventListener('click', closeAllOverlays);
     dom.tabLogin.addEventListener('click', () => {
       state.pendingRegistration = null;
@@ -1190,11 +1444,11 @@
       }
     }
 
-    dom.loginForm.addEventListener('submit', (e) => {
+    dom.loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       dom.loginError.textContent = '';
       try {
-        state.session = dbService.loginUser({
+        state.session = await cloud.dbLoginUser({
           email: document.getElementById('login-email').value,
           password: document.getElementById('login-password').value
         });
@@ -1220,12 +1474,8 @@
         dom.registerError.textContent = 'Ingresa un correo electrónico válido.';
         return;
       }
-      if (dbService.emailExists(email)) {
-        dom.registerError.textContent = 'Ya existe una cuenta registrada con ese correo.';
-        return;
-      }
 
-      state.pendingRegistration = { name, email, password, code: '' };
+      state.pendingRegistration = { name, email, password, code: '', mode: 'local' };
       try {
         await dispatchVerificationCode(state.pendingRegistration);
       } catch (err) {
@@ -1238,7 +1488,7 @@
       e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
     });
 
-    dom.verifyEmailForm.addEventListener('submit', (e) => {
+    dom.verifyEmailForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       dom.verifyError.textContent = '';
 
@@ -1248,14 +1498,19 @@
       }
 
       const typedCode = dom.verifyCodeInput.value.trim();
-      if (typedCode !== state.pendingRegistration.code) {
-        dom.verifyError.textContent = 'Código incorrecto. Revisa los 6 dígitos e inténtalo de nuevo.';
-        return;
-      }
-
       try {
-        state.session = dbService.registerUser(state.pendingRegistration);
-        completeAuthFlow(`Cuenta verificada y creada para ${state.session.name.split(' ')[0]} 🌿`);
+        if (state.pendingRegistration.mode === 'supabase') {
+          await cloud.dbVerifySignupOtp({
+            email: state.pendingRegistration.email,
+            token: typedCode
+          });
+        } else if (typedCode !== state.pendingRegistration.code) {
+          dom.verifyError.textContent = 'Código incorrecto. Revisa los 6 dígitos e inténtalo de nuevo.';
+          return;
+        }
+
+        state.session = await cloud.dbRegisterUser(state.pendingRegistration);
+        completeAuthFlow(`¡Cuenta creada! Recibiste 2 garritas de oso gratis 🐾`);
       } catch (err) {
         dom.verifyError.textContent = err.message;
       }
@@ -1317,11 +1572,19 @@
   /* ------------------------------------------------------------------------
      Inicialización
      ------------------------------------------------------------------------ */
-  function init() {
+  async function init() {
     renderMenu();
     renderCart();
     updateAccountUI();
     bindEvents();
+
+    if (state.session && state.session.email) {
+      const freshUser = await cloud.dbGetUserByEmail(state.session.email);
+      if (freshUser) {
+        state.session = cloud.saveSession(freshUser);
+        updateAccountUI();
+      }
+    }
   }
 
   init();

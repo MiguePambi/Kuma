@@ -254,6 +254,28 @@ a {
   gap: 12px;
 }
 
+.btn-garritas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--color-pistachio);
+  border: 1.5px solid rgba(45, 90, 60, 0.25);
+  color: var(--color-cocoa);
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition), transform var(--transition);
+}
+
+.btn-garritas:hover {
+  background-color: #a4d4b4;
+  transform: translateY(-1px);
+}
+
 .btn-account {
   display: inline-flex;
   align-items: center;
@@ -1734,6 +1756,186 @@ a {
   font-weight: 700;
 }
 
+/* ==========================================================================
+   Boleto Digital de Garritas Kuma (2 gratis al crear cuenta • premio cada 5/5)
+   ========================================================================== */
+.loyalty-strip-section {
+  padding: 2px 0 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.loyalty-strip {
+  background: linear-gradient(135deg, var(--color-sand) 0%, var(--color-pistachio-soft) 100%);
+  border: 1.5px dashed rgba(45, 90, 60, 0.35);
+  border-radius: var(--radius-card);
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.loyalty-strip__text {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--color-cocoa);
+}
+
+.cart-loyalty-box {
+  background-color: var(--color-pistachio-soft);
+  border: 1px solid rgba(45, 90, 60, 0.22);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-cocoa);
+  line-height: 1.4;
+}
+
+.kuma-ticket-card {
+  position: relative;
+  background-color: var(--color-cream);
+  border: 2px solid var(--color-forest);
+  border-radius: 22px;
+  padding: 24px 20px 20px;
+  margin-top: 8px;
+}
+
+.kuma-ticket-card::before,
+.kuma-ticket-card::after {
+  content: '';
+  position: absolute;
+  top: 42%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  border: 2px solid var(--color-forest);
+}
+
+.kuma-ticket-card::before {
+  left: -13px;
+  border-left-color: transparent;
+}
+
+.kuma-ticket-card::after {
+  right: -13px;
+  border-right-color: transparent;
+}
+
+.kuma-ticket-card__head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.kuma-ticket-card__user {
+  font-size: 0.92rem;
+  color: var(--color-cocoa-muted);
+  font-weight: 700;
+}
+
+.kuma-ticket-card__user strong {
+  color: var(--color-forest);
+}
+
+.kuma-ticket-card__redeemed {
+  display: inline-block;
+  background-color: var(--color-pistachio);
+  color: var(--color-cocoa);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+}
+
+.kuma-ticket-divider {
+  border-top: 2px dashed rgba(74, 53, 37, 0.22);
+  margin: 16px 0;
+}
+
+.boleto-paws-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.paw-slot {
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  border: 2px dashed rgba(74, 53, 37, 0.26);
+  background-color: var(--color-white);
+  color: rgba(74, 53, 37, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  position: relative;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.paw-slot svg {
+  width: 30px;
+  height: 30px;
+}
+
+.paw-slot__num {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.paw-slot.is-filled {
+  border-style: solid;
+  border-color: var(--color-forest);
+  background-color: var(--color-forest);
+  color: var(--color-white);
+  box-shadow: 0 6px 14px rgba(45, 90, 60, 0.22);
+}
+
+.paw-slot__gift {
+  position: absolute;
+  top: -8px;
+  background-color: var(--color-pistachio);
+  color: var(--color-cocoa);
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(45, 90, 60, 0.25);
+  white-space: nowrap;
+}
+
+.boleto-status-text {
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-cocoa);
+  background-color: var(--color-sand);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.btn-redeem-ready {
+  animation: redeemPulse 1.8s infinite;
+}
+
+@keyframes redeemPulse {
+  0%, 100% {
+    box-shadow: 0 6px 16px rgba(45, 90, 60, 0.28);
+  }
+  50% {
+    box-shadow: 0 10px 24px rgba(45, 90, 60, 0.48);
+  }
+}
+
 /* Modal Checkout */
 .checkout-header {
   margin-bottom: 18px;
@@ -1977,6 +2179,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  pointer-events: none;
 }
 
 .toast {
@@ -2035,6 +2238,10 @@ a {
   .navbar__links,
   .btn-account {
     display: none;
+  }
+
+  .btn-garritas[hidden] {
+    display: none !important;
   }
 
   .navbar__hamburger {
@@ -2098,9 +2305,29 @@ a {
   }
 
   .custom-form__footer,
-  .receipt-actions {
+  .receipt-actions,
+  .loyalty-strip {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .btn-garritas {
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+
+  .boleto-paws-grid {
+    gap: 6px;
+  }
+
+  .paw-slot svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .paw-slot__gift {
+    font-size: 0.58rem;
+    padding: 1px 5px;
   }
 }
 

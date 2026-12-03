@@ -747,6 +747,107 @@
       margin: 12px 0 16px;
     }
 
+    /* Lealtad / Boleto de Garritas en POS */
+    .pos-frequent-box {
+      background-color: var(--color-cream);
+      border: 1px solid rgba(45, 90, 60, 0.16);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .pos-frequent-box__label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--color-forest);
+      margin-bottom: 6px;
+    }
+
+    .pos-frequent-select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(74, 53, 37, 0.2);
+      background-color: var(--color-white);
+      color: var(--color-cocoa);
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .pos-selected-user-loyalty {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pos-loyalty-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-pistachio);
+      color: var(--color-forest);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .pos-loyalty-chip.is-ready {
+      background-color: var(--color-forest);
+      color: var(--color-white);
+    }
+
+    .btn-pos-redeem {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background-color: var(--color-forest);
+      color: var(--color-white);
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .btn-pos-redeem:hover {
+      background-color: var(--color-forest-dark);
+      transform: translateY(-1px);
+    }
+
+    .pos-refresh-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--color-forest);
+      background-color: var(--color-white);
+      color: var(--color-forest);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .pos-refresh-btn:hover {
+      background-color: var(--color-pistachio);
+    }
+
+    .garrita-col-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(184, 222, 196, 0.45);
+      color: var(--color-forest);
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
     @media (max-width: 1024px) {
       .pos-workspace {
         grid-template-columns: 1fr;
@@ -842,6 +943,7 @@
             <span class="pos-pending-badge" id="pending-orders-badge">0</span>
           </a>
           <a href="#pos-corte" class="pos-shortcut-btn">💰 Corte de Caja</a>
+          <a href="#pos-clientes" class="pos-shortcut-btn">🐾 Clientes</a>
         </nav>
 
         <div class="pos-clock" aria-live="off">
@@ -877,6 +979,19 @@
             <h2 class="pos-panel__title">Ticket de Venta</h2>
           </div>
           <span id="pos-items-badge" class="badge-session">0 ítems</span>
+        </div>
+
+        <div class="pos-frequent-box">
+          <label class="pos-frequent-box__label" for="pos-frequent-select">🐾 Cliente Frecuente (Opcional)</label>
+          <select id="pos-frequent-select" class="pos-frequent-select">
+            <option value="">Mostrador / Sin cuenta de Garritas</option>
+          </select>
+          <div class="pos-selected-user-loyalty" id="pos-selected-user-loyalty" hidden>
+            <span class="pos-loyalty-chip" id="pos-selected-user-badge">🐾 2/5 Garritas</span>
+            <button type="button" class="btn-pos-redeem" id="btn-pos-redeem" hidden>
+              🎁 Canjear Premio 5/5
+            </button>
+          </div>
         </div>
 
         <div class="pos-customer-bar">
@@ -956,6 +1071,7 @@
           </div>
 
           <div class="pos-admin-toolbar">
+            <button type="button" id="btn-pos-refresh" class="pos-refresh-btn">🔄 Actualizar pedidos</button>
             <input type="date" id="pos-date-picker" class="pos-date-input" aria-label="Seleccionar fecha" />
             <div class="pos-filters">
               <button type="button" class="pos-filter-btn is-active" data-order-filter="Todos">Todos</button>
@@ -977,6 +1093,7 @@
                 <th>Total</th>
                 <th>Pago</th>
                 <th>Origen</th>
+                <th>Garrita</th>
                 <th>Estado / Acción</th>
               </tr>
             </thead>
@@ -1048,6 +1165,34 @@
           <div class="cuts-log-list" id="pos-saved-cuts">
             <span style="font-size: 0.85rem; color: var(--color-cocoa-muted);">Sin cortes generados todavía.</span>
           </div>
+        </div>
+      </div>
+
+      <!-- 3) Clientes Registrados y Boleto de Garritas -->
+      <div class="pos-card" id="pos-clientes">
+        <div class="pos-admin-header">
+          <div>
+            <h2>🐾 Clientes Registrados y Boleto de Garritas</h2>
+            <p class="pos-panel-sub">Seguimiento en vivo de cuentas registradas (2 garritas gratis al crear cuenta • premio cada 5/5)</p>
+          </div>
+        </div>
+
+        <div class="pos-table-wrap">
+          <table class="pos-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Correo electrónico</th>
+                <th>Garritas de oso</th>
+                <th>Premios canjeados</th>
+              </tr>
+            </thead>
+            <tbody id="pos-users-tbody">
+              <tr>
+                <td colspan="4" class="empty-table-cell">Aún no hay clientes registrados.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -1138,6 +1283,8 @@
   <!-- Notificaciones Toast -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="data.js"></script>
   <script src="pos.js"></script>
 </body>

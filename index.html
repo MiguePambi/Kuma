@@ -53,6 +53,11 @@
       </nav>
 
       <div class="navbar__actions">
+        <button type="button" class="btn-garritas" id="btn-garritas" hidden aria-label="Abrir Mi Boleto Kuma">
+          <span aria-hidden="true">🐾</span>
+          <span id="nav-garritas-label">2/5 Garritas</span>
+        </button>
+
         <button type="button" class="btn-account" id="btn-account" aria-label="Cuenta o iniciar sesión">
           <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -82,6 +87,9 @@
       <a href="#combos" class="mobile-drawer__link">Combos</a>
       <a href="#ubicacion" class="mobile-drawer__link">Ubicación</a>
       <a href="#historia" class="mobile-drawer__link">Historia</a>
+      <button type="button" class="mobile-drawer__link mobile-drawer__garritas" id="btn-garritas-mobile" hidden>
+        🐾 Mi Boleto Kuma (2/5 Garritas)
+      </button>
       <button type="button" class="mobile-drawer__link mobile-drawer__account" id="btn-account-mobile">
         Iniciar sesión
       </button>
@@ -150,6 +158,20 @@
               </svg>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Franja discreta Boleto de Garritas (solo para visitantes sin cuenta) -->
+    <section class="loyalty-strip-section" id="guest-loyalty-banner">
+      <div class="container">
+        <div class="loyalty-strip">
+          <p class="loyalty-strip__text">
+            🐻 <strong>Crea tu cuenta gratis y empieza con 2 garritas de oso de regalo</strong> • Junta 3 compras más (5/5) y llévate una Crepa o Waffle Sencillo gratis
+          </p>
+          <button type="button" class="btn btn--primary btn--sm" id="btn-banner-register">
+            Crear cuenta
+          </button>
         </div>
       </div>
     </section>
@@ -373,6 +395,9 @@
     </div>
 
     <div class="cart-drawer__footer">
+      <div class="cart-loyalty-box" id="cart-loyalty-box">
+        <p id="cart-loyalty-text">🐾 Crea tu cuenta gratis para recibir 2 garritas de oso de regalo y acumular esta compra</p>
+      </div>
       <div class="cart-summary-row">
         <span>Total a pagar</span>
         <strong id="cart-total">$0 MXN</strong>
@@ -549,10 +574,41 @@
           <span class="badge-session">Sesión activa</span>
         </div>
         <div class="user-orders-preview">
-          <h4>Últimos pedidos en este dispositivo</h4>
+          <h4>Últimos pedidos</h4>
           <div id="user-recent-orders" class="recent-orders-list"></div>
         </div>
         <button type="button" class="btn btn--outline btn--block" id="btn-logout">Cerrar Sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal "Mi Boleto Kuma" (Garritas de Oso) -->
+  <div class="modal" id="boleto-modal" role="dialog" aria-modal="true" aria-labelledby="boleto-title" aria-hidden="true">
+    <div class="modal__card modal__card--compact">
+      <button type="button" class="icon-close modal__close" id="btn-close-boleto" aria-label="Cerrar Mi Boleto Kuma">&times;</button>
+
+      <div class="kuma-ticket-card">
+        <div class="kuma-ticket-card__head">
+          <span class="section-eyebrow">Programa de Lealtad</span>
+          <h2 id="boleto-title">Mi Boleto Kuma 🐾</h2>
+          <p class="kuma-ticket-card__user">
+            <span id="boleto-user-name">Invitado</span> •
+            <strong id="boleto-progress-pill">2/5 garritas</strong>
+          </p>
+          <span class="kuma-ticket-card__redeemed" id="boleto-redeemed-badge">Premios canjeados: 0</span>
+        </div>
+
+        <div class="kuma-ticket-divider" aria-hidden="true"></div>
+
+        <div class="boleto-paws-grid" id="boleto-paws-grid">
+          <!-- 5 espacios de garrita de oso renderizados por app.js -->
+        </div>
+
+        <p class="boleto-status-text" id="boleto-status-text"></p>
+
+        <button type="button" class="btn btn--primary btn--block" id="btn-redeem-reward" disabled>
+          Canjear Crepa o Waffle Gratis
+        </button>
       </div>
     </div>
   </div>
@@ -585,7 +641,7 @@
             <div class="form-group">
               <label class="form-label">Método de pago</label>
               <div class="payment-option is-selected">
-                <span>💳 Tarjeta de Débito / Crédito</span>
+                <span id="checkout-method-label">💳 Tarjeta de Débito / Crédito</span>
               </div>
             </div>
 
@@ -626,6 +682,13 @@
                   />
                 </div>
               </div>
+            </div>
+
+            <!-- Panel Canje Gratuito ($0 MXN) -->
+            <div class="payment-panel" id="panel-free-reward" hidden>
+              <p style="font-weight: 700; color: var(--color-forest); font-size: 0.92rem;">
+                🎁 Canje de Premio 5/5 ($0 MXN) — No requiere datos de tarjeta bancaria. Al confirmar, tu boleto se reiniciará en 0/5 garritas para tu siguiente ciclo.
+              </p>
             </div>
 
             <p class="form-error" id="checkout-error" role="alert"></p>
@@ -683,6 +746,8 @@
   <!-- Contenedor de notificaciones Toast -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
